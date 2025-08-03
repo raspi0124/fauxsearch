@@ -27,7 +27,7 @@
       <div class="container">
         <div v-if="loading" class="loading-state">
           <div class="loading-spinner"></div>
-          <p>Loading article...</p>
+          <p>記事を読み込み中...</p>
         </div>
 
         <div v-else-if="error" class="error-state">

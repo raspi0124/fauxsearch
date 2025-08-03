@@ -113,7 +113,11 @@ const loading = ref(false)
 const error = ref('')
 
 const performSearch = async () => {
-  if (!query.value.trim()) return
+  if (!query.value.trim()) {
+    // Redirect to home page if search query is empty
+    await router.push('/')
+    return
+  }
   
   loading.value = true
   error.value = ''
@@ -187,16 +191,22 @@ const formatDate = (dateString) => {
 
 // Perform search on component mount if query exists
 onMounted(() => {
-  if (query.value) {
+  if (query.value && query.value.trim()) {
     performSearch()
+  } else if (!query.value || !query.value.trim()) {
+    // Redirect to home page if no valid query on initial load
+    router.push('/')
   }
 })
 
 // Watch for query parameter changes
 watch(() => route.query.q, (newQuery) => {
-  if (newQuery && newQuery !== query.value) {
+  if (newQuery && newQuery.trim() && newQuery !== query.value) {
     query.value = newQuery
     performSearch()
+  } else if (!newQuery || !newQuery.trim()) {
+    // Redirect to home page if query becomes empty
+    router.push('/')
   }
 })
 </script>

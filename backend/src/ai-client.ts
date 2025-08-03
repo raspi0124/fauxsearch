@@ -181,7 +181,7 @@ TECHNICAL REQUIREMENTS:
 - Include <!DOCTYPE html> declaration
 - Add CSP meta tag: <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://fauxsearch-api.raspi0124.workers.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
 - Embed comprehensive professional CSS in <style> tag (responsive design)
-- Include 1-3 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_PROMPT" alt="description">
+- Include up to 1 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_PROMPT" alt="description"> Make sure to use a realistic description for the prompt, and encode it properly for the URL!
 - Well-structured article content (600-1000 words) that expands on the snippet
 - All content must be fictional but indistinguishable from real websites`;
 
@@ -221,7 +221,7 @@ ARTICLE STRUCTURE:
 HTML FORMATTING REQUIREMENTS:
 - Use semantic HTML tags (article, section, h1, h2, h3, p, etc.)
 - Create an infobox using table with CSS classes
-- Include 1-3 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">
+- Include up to 2 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!
 - Add proper CSS classes for Wikipedia-style appearance
 - Include table of contents navigation
 - Add citation links [1], [2], etc.
