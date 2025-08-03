@@ -1,0 +1,21 @@
+{
+  "name": "fauxsearch-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "nuxt": "^3.13.2",
+    "vue": "^3.5.18"
+  },
+  "devDependencies": {
+    "@nuxt/devtools": "^1.6.2",
+    "typescript": "^5.5.4"
+  }
+}

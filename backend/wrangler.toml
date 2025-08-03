@@ -1,0 +1,15 @@
+name = "fauxsearch-api"
+compatibility_date = "2024-12-01"
+main = "src/index.ts"
+
+[vars]
+API_BASE_URL = "https://fauxsearch-api.raspi0124.workers.dev"
+AI_GATEWAY_URL = "https://gateway.ai.cloudflare.com/v1/4de47e1e6d5c52a5283c707576ddea26/fauxsearch/google-ai-studio"
+
+# Secrets (set with: wrangler secret put GEMINI_KEY)
+# GEMINI_KEY = "your-gemini-api-key"
+
+[[r2_buckets]]
+binding = "LOGS"
+bucket_name = "fauxsearch-logs"
+preview_bucket_name = "fauxsearch-logs-preview"
