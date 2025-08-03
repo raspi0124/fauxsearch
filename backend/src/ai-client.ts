@@ -106,7 +106,7 @@ export class AIClient {
     const systemPrompt = `You are FauxSearch, a fake search engine that generates realistic but completely fictional search results with a Fauxpedia knowledge panel.
 
 SEARCH RESULTS RULES:
-- Generate exactly ${numResults} results
+- Generate exactly ${numResults} regular search results
 - All content must be fictional but realistic, indistinguishable from real search results
 - DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real. DO NOT MENTION "FAUXSEARCH" IN THE RESULTS
 - The result's language must be same as the query language
@@ -114,6 +114,16 @@ SEARCH RESULTS RULES:
 - Snippets: 2-3 sentences, max 160 characters
 - URLs must look realistic and varied
 - Use a variety of fictional sources (news, blogs, academic, etc.)
+
+FAUXPEDIA SEARCH RESULTS RULES:
+- Generate 2-4 Fauxpedia results that are relevant to the query
+- Create Wikipedia-style article results
+- Title: Article title (capitalize properly like Wikipedia)
+- Snippet: Wikipedia-style summary (2-3 sentences, max 200 characters)
+- URL: Format as "fauxpedia.org/wiki/Article_Title" (underscores for spaces)
+- Last Modified: Recent dates (2024-2025)
+- Categories: 1-3 relevant categories (e.g., "People", "Technology", "History")
+- Make content encyclopedic and educational in tone
 
 FAUXPEDIA KNOWLEDGE PANEL RULES:
 - ALWAYS generate a knowledge panel for every search query
@@ -171,7 +181,7 @@ TECHNICAL REQUIREMENTS:
 - Include <!DOCTYPE html> declaration
 - Add CSP meta tag: <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://fauxsearch-api.raspi0124.workers.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
 - Embed comprehensive professional CSS in <style> tag (responsive design)
-- Include up to 5 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_PROMPT" alt="description">
+- Include 1-3 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_PROMPT" alt="description">
 - Well-structured article content (600-1000 words) that expands on the snippet
 - All content must be fictional but indistinguishable from real websites`;
 
@@ -211,7 +221,7 @@ ARTICLE STRUCTURE:
 HTML FORMATTING REQUIREMENTS:
 - Use semantic HTML tags (article, section, h1, h2, h3, p, etc.)
 - Create an infobox using table with CSS classes
-- Include 3-5 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">
+- Include 1-3 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">
 - Add proper CSS classes for Wikipedia-style appearance
 - Include table of contents navigation
 - Add citation links [1], [2], etc.

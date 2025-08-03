@@ -32,18 +32,48 @@
         <button @click="performSearch" class="search-button">再試行</button>
       </div>
       
-      <div v-else-if="results.length === 0" style="text-align: center; padding: 50px; color: #70757a;">
+      <div v-else-if="results.length === 0 && fauxpediaResults.length === 0" style="text-align: center; padding: 50px; color: #70757a;">
         検索結果が見つかりませんでした
       </div>
       
       <div v-else>
         <div style="margin-bottom: 10px; color: #70757a; font-size: 14px;">
-          約 {{ results.length }} 件の結果
+          約 {{ results.length + fauxpediaResults.length }} 件の結果
         </div>
         
         <div class="search-results-layout">
           <!-- Main search results column -->
           <div class="main-results">
+            <!-- Fauxpedia Results -->
+            <div v-if="fauxpediaResults.length > 0" class="fauxpedia-section">
+              <div class="fauxpedia-header">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyIDJMMTMuMDkgOC4yNkwyMCA5TDEzLjA5IDE1Ljc0TDEyIDIyTDEwLjkxIDE1Ljc0TDQgOUwxMC45MSA4LjI2TDEyIDJaIiBmaWxsPSIjNDI4NWY0Ii8+Cjwvc3ZnPgo=" alt="Fauxpedia" class="fauxpedia-icon" />
+                <span class="fauxpedia-title">Fauxpedia</span>
+              </div>
+              
+              <div 
+                v-for="(result, index) in fauxpediaResults" 
+                :key="`fauxpedia-${index}`" 
+                class="fauxpedia-result"
+                @click="openFauxpediaArticle(result)"
+              >
+                <div class="fauxpedia-result-title">
+                  {{ result.title }}
+                </div>
+                <div class="fauxpedia-result-url">{{ result.url }}</div>
+                <div class="fauxpedia-result-snippet">{{ result.snippet }}</div>
+                <div class="fauxpedia-result-meta">
+                  <span class="fauxpedia-date">{{ formatDate(result.lastModified) }}</span>
+                  <span class="fauxpedia-categories">
+                    <span v-for="(category, catIndex) in result.categories" :key="catIndex" class="category-tag">
+                      {{ category }}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Regular search results -->
             <div 
               v-for="(result, index) in results" 
               :key="index" 
@@ -77,6 +107,7 @@ const { setSearchResults } = useSearchResults()
 
 const query = ref(route.query.q || '')
 const results = ref([])
+const fauxpediaResults = ref([])
 const knowledgePanel = ref(null)
 const loading = ref(false)
 const error = ref('')
@@ -100,6 +131,7 @@ const performSearch = async () => {
     })
     
     results.value = response.results || []
+    fauxpediaResults.value = response.fauxpediaResults || []
     knowledgePanel.value = response.knowledgePanel || null
     
     // Store results in composable for page component access
@@ -134,6 +166,14 @@ const openPage = (index) => {
   const urlEncodedData = encodeURIComponent(jsonString)
   
   router.push(`/page/${urlEncodedData}`)
+}
+
+const openFauxpediaArticle = (fauxpediaResult) => {
+  if (!fauxpediaResult) return
+  
+  // Convert title to URL format (spaces to underscores)
+  const articleSlug = fauxpediaResult.title.replace(/\s+/g, '_')
+  router.push(`/fauxpedia/${encodeURIComponent(articleSlug)}`)
 }
 
 const formatDate = (dateString) => {
@@ -258,6 +298,104 @@ watch(() => route.query.q, (newQuery) => {
   background: #3367d6;
 }
 
+/* Fauxpedia results styling */
+.fauxpedia-section {
+  margin-bottom: 40px;
+  border: 1px solid #a2a9b1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f8f9fa;
+}
+
+.fauxpedia-header {
+  background: #eaecf0;
+  padding: 12px 16px;
+  border-bottom: 1px solid #a2a9b1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fauxpedia-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.fauxpedia-title {
+  font-weight: 600;
+  font-size: 16px;
+  color: #202122;
+}
+
+.fauxpedia-result {
+  padding: 16px;
+  border-bottom: 1px solid #eaecf0;
+  cursor: pointer;
+  background: white;
+  transition: background-color 0.2s;
+}
+
+.fauxpedia-result:last-child {
+  border-bottom: none;
+}
+
+.fauxpedia-result:hover {
+  background: #f8f9fa;
+}
+
+.fauxpedia-result-title {
+  color: #0645ad;
+  font-size: 18px;
+  line-height: 1.3;
+  margin-bottom: 4px;
+  text-decoration: none;
+  font-weight: normal;
+}
+
+.fauxpedia-result-title:hover {
+  text-decoration: underline;
+}
+
+.fauxpedia-result-url {
+  color: #006621;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.fauxpedia-result-snippet {
+  color: #202122;
+  font-size: 14px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.fauxpedia-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fauxpedia-date {
+  color: #54595d;
+  font-size: 12px;
+}
+
+.fauxpedia-categories {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.category-tag {
+  background: #0645ad;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
 /* Responsive design */
 @media (max-width: 968px) {
   .search-results-layout {
@@ -268,6 +406,12 @@ watch(() => route.query.q, (newQuery) => {
   .knowledge-panel-container {
     width: 100%;
     order: -1; /* Show knowledge panel first on mobile */
+  }
+  
+  .fauxpedia-result-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 }
 
@@ -282,6 +426,14 @@ watch(() => route.query.q, (newQuery) => {
   
   .search-results-layout {
     gap: 15px;
+  }
+  
+  .fauxpedia-header {
+    padding: 10px 12px;
+  }
+  
+  .fauxpedia-result {
+    padding: 12px;
   }
 }
 </style>

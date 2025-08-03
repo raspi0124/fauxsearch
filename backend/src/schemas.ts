@@ -28,6 +28,38 @@ export const searchResultsSchema = {
         required: ["title", "snippet", "pseudoUrl", "publishedAt"]
       }
     },
+    fauxpediaResults: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          title: {
+            type: "string",
+            description: "Fauxpedia article title"
+          },
+          snippet: {
+            type: "string",
+            description: "Wikipedia-style summary (2-3 sentences, max 200 characters)"
+          },
+          url: {
+            type: "string",
+            description: "Fauxpedia URL in format fauxpedia.org/wiki/Article_Title"
+          },
+          lastModified: {
+            type: "string",
+            description: "ISO datetime string for last edit (2024-2025)"
+          },
+          categories: {
+            type: "array",
+            items: {
+              type: "string"
+            },
+            description: "Article categories (e.g., ['People', 'Technology'])"
+          }
+        },
+        required: ["title", "snippet", "url", "lastModified", "categories"]
+      }
+    },
     knowledgePanel: {
       type: "object",
       properties: {
@@ -69,7 +101,7 @@ export const searchResultsSchema = {
       required: ["title", "summary", "image", "facts", "source"]
     }
   },
-  required: ["results", "knowledgePanel"]
+  required: ["results", "fauxpediaResults", "knowledgePanel"]
 };
 
 export const pageContentSchema = {
