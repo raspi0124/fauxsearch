@@ -202,7 +202,7 @@ The article must feel authentic to the title and expand naturally on the snippet
 CRITICAL REQUIREMENTS:
 - Generate a complete encyclopedia article about query:"${title}"
 - Use Wikipedia-style formatting and structure
-- All content must be fictional but realistic and detailed
+- The content must be fictional but realistic, indistinguishable from real wikipedia articles - meaning you must not mention that the content is fake.
 - Include proper sections like Early Life, Career, Legacy, etc. (adjust based on subject type)
 - Add infoboxes with key facts and dates
 - Include references to other fictional articles and sources
