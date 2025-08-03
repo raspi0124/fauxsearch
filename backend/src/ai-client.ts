@@ -121,7 +121,7 @@ FAUXPEDIA KNOWLEDGE PANEL RULES:
 - Create encyclopedia-style content similar to Wikipedia
 - Title: Main subject name (person, place, concept, etc.)
 - Summary: 2-3 sentences explaining what the subject is
-- Image: Use https://imgen.raspi0124.dev/gen?prompt=URL_ENCODED_DESCRIPTION
+- Image: Use https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION
 - Facts: 3-5 key facts with labels and values (Born, Founded, Location, Type, etc.)
 - Source: Always "Fauxpedia"
 - Make it relevant to the search query but completely fictional
@@ -162,16 +162,16 @@ DESIGN VARIETY - Create realistic website layouts with these elements:
   - Responsive design for mobile and desktop
   - Layouts such as: minimalist blog, news article, corporate landing page, academic journal, hero page, product showcase, etc.
   - Use javascript for interactivity (e.g. dropdowns, modals)
-  - Use modern colors and gradients
+  - Use modern colors and gradients, always consider the accessibility
 
 - Include realistic navigation menus, sidebars, footers...etc.
 
 TECHNICAL REQUIREMENTS:
 - Generate a complete, well-formed HTML page
 - Include <!DOCTYPE html> declaration
-- Add CSP meta tag: <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://imgen.raspi0124.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
+- Add CSP meta tag: <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://fauxsearch-api.raspi0124.workers.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
 - Embed comprehensive professional CSS in <style> tag (responsive design)
-- Include up to 5 images: <img src="https://imgen.raspi0124.dev/gen?prompt=URL_ENCODED_PROMPT" alt="description">
+- Include up to 5 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_PROMPT" alt="description">
 - Well-structured article content (600-1000 words) that expands on the snippet
 - All content must be fictional but indistinguishable from real websites`;
 
@@ -211,7 +211,7 @@ ARTICLE STRUCTURE:
 HTML FORMATTING REQUIREMENTS:
 - Use semantic HTML tags (article, section, h1, h2, h3, p, etc.)
 - Create an infobox using table with CSS classes
-- Include 3-5 images: <img src="https://imgen.raspi0124.dev/gen?prompt=URL_ENCODED_DESCRIPTION" alt="description">
+- Include 3-5 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">
 - Add proper CSS classes for Wikipedia-style appearance
 - Include table of contents navigation
 - Add citation links [1], [2], etc.
@@ -230,5 +230,87 @@ CSS STYLING:
       userPrompt,
       fauxpediaArticleSchema
     );
+  }
+
+  async generateImage(prompt: string): Promise<string> {
+    const systemPrompt = `You are FauxSearch's image generator that creates realistic but completely fictional images based on user prompts. Generate high-quality images that look like they could be real photographs or illustrations, but are entirely fictional, based on the prompt provided.`;
+    const userPrompt = `Generate an image based on the following prompt: "${prompt}"`;
+
+    const request: GeminiRequest = {
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }],
+        },
+      ],
+      generationConfig: {
+        responseModalities: ["TEXT", "IMAGE"],
+      },
+    };
+
+    try {
+      const response = await fetch(
+        `${this.env.AI_GATEWAY_URL}/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "x-goog-api-key": this.env.GEMINI_KEY,
+            "Content-Type": "application/json",
+            "cf-aig-cache-ttl": "2592000", // 30 days
+          },
+          body: JSON.stringify(request),
+        }
+      );
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Gemini Image API error:", response.status, errorText);
+
+        // Handle specific error cases similar to Gemini
+        if (response.status === 400) {
+          throw new Error(
+            "GEMINI_IMAGE_REQUEST_ERROR: Invalid request parameters"
+          );
+        }
+
+        if (response.status === 403) {
+          throw new Error(
+            "GEMINI_IMAGE_AUTH_ERROR: Invalid API key or insufficient permissions"
+          );
+        }
+
+        if (response.status === 429) {
+          const retryAfter = response.headers.get("Retry-After") || "60";
+          throw new Error(
+            `RATE_LIMIT: Rate limit exceeded, retry after ${retryAfter} seconds`
+          );
+        }
+
+        throw new Error(
+          `Gemini Image API error: ${response.status} ${errorText}`
+        );
+      }
+
+      const result: GeminiResponse = await response.json();
+
+      if (!result.candidates || result.candidates.length === 0) {
+        throw new Error("No candidates returned from Gemini Image API");
+      }
+
+      // Find the image part in the response
+      const parts = result.candidates[0].content.parts;
+      const imagePart = parts.find((part) =>
+        part.inlineData?.mimeType?.startsWith("image/")
+      );
+
+      if (!imagePart || !imagePart.inlineData) {
+        throw new Error("No images returned from Gemini Image API");
+      }
+
+      return imagePart.inlineData.data;
+    } catch (error) {
+      console.error("Image generation error:", error);
+      throw error;
+    }
   }
 }

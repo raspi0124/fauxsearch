@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wrangler secret put:*)",
+      "Bash(npx wrangler secret put:*)",
+      "Bash(npx wrangler dev:*)",
+      "mcp__o3__o3-search",
+      "WebFetch(domain:ai.google.dev)",
+      "Bash(npm run typecheck:*)",
+      "Bash(npm run lint)"
+    ],
+    "deny": []
+  }
+}

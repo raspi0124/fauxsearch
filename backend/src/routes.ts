@@ -350,6 +350,77 @@ routes.get('/fauxpedia/:title', async (c) => {
   }
 });
 
+// Image generation endpoint
+routes.get('/imgen', async (c) => {
+  try {
+    const prompt = c.req.query('prompt');
+    
+    if (!prompt || typeof prompt !== 'string') {
+      return c.json({ error: 'Prompt parameter is required' }, 400);
+    }
+    
+    if (prompt.trim().length === 0) {
+      return c.json({ error: 'Prompt cannot be empty' }, 400);
+    }
+    
+    if (prompt.length > 1000) {
+      return c.json({ error: 'Prompt too long (max 1000 characters)' }, 400);
+    }
+    
+    const aiClient = new AIClient(c.env);
+    const base64Image = await aiClient.generateImage(prompt.trim());
+    
+    // Convert base64 to binary and return as PNG
+    const imageBuffer = Uint8Array.from(atob(base64Image), c => c.charCodeAt(0));
+    
+    return new Response(imageBuffer, {
+      headers: {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'public, max-age=86400', // Cache for 24 hours
+        'Access-Control-Allow-Origin': '*',
+      },
+    });
+    
+  } catch (error) {
+    console.error('Image generation endpoint error:', error);
+    
+    if (error instanceof Error) {
+      if (error.message.includes('IMAGEN_AUTH_ERROR')) {
+        return c.json({ 
+          error: 'Authentication failed for image generation service',
+          retry: false 
+        }, 403);
+      }
+      
+      if (error.message.includes('IMAGEN_REQUEST_ERROR')) {
+        return c.json({ 
+          error: 'Invalid image generation request',
+          retry: false 
+        }, 400);
+      }
+      
+      if (error.message.includes('RATE_LIMIT')) {
+        const retryMatch = error.message.match(/retry after (\d+) seconds/);
+        const retryAfter = retryMatch ? parseInt(retryMatch[1]) : 60;
+        return c.json({ 
+          error: 'Rate limit exceeded',
+          retry: true,
+          retryAfter
+        }, 429);
+      }
+      
+      if (error.message.includes('Imagen API error')) {
+        return c.json({ 
+          error: 'Image generation service temporarily unavailable',
+          retry: true 
+        }, 503);
+      }
+    }
+    
+    return c.json({ error: 'Internal server error' }, 500);
+  }
+});
+
 // Handle OPTIONS for CORS
 routes.options('/*', (c) => {
   return c.text('', 204);
