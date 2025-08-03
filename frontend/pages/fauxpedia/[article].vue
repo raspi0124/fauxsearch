@@ -13,10 +13,10 @@
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Search Fauxpedia..."
+              placeholder="Fauxpediaを検索..."
               class="search-input"
             />
-            <button type="submit" class="search-button">Search</button>
+            <button type="submit" class="search-button">検索</button>
           </form>
         </div>
       </div>
@@ -31,19 +31,19 @@
         </div>
 
         <div v-else-if="error" class="error-state">
-          <h2>Article Not Found</h2>
+          <h2>記事が見つかりませんでした</h2>
           <p>{{ error }}</p>
-          <NuxtLink to="/search" class="back-link">← Back to Search</NuxtLink>
+          <NuxtLink to="/search" class="back-link">← 検索画面に戻る</NuxtLink>
         </div>
 
         <div v-else-if="article" class="article-content">
           <!-- Article navigation -->
           <div class="article-nav">
-            <NuxtLink to="/search" class="back-link">← Back to Search</NuxtLink>
+            <NuxtLink to="/search" class="back-link">← 検索画面に戻る</NuxtLink>
             <div class="article-tools">
-              <button class="tool-button">Edit</button>
-              <button class="tool-button">History</button>
-              <button class="tool-button">Share</button>
+              <button class="tool-button">編集</button>
+              <button class="tool-button">履歴</button>
+              <button class="tool-button">共有</button>
             </div>
           </div>
 

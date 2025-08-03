@@ -36,6 +36,21 @@ a:hover {
   letter-spacing: -5px;
 }
 
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  .google-logo {
+    font-size: 48px;
+    letter-spacing: -2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .google-logo {
+    font-size: 36px;
+    letter-spacing: -1px;
+  }
+}
+
 .search-box {
   width: 100%;
   max-width: 584px;
@@ -198,4 +213,51 @@ a:hover {
 .search-box:focus {
   outline: none;
   border-color: #4285f4;
+}
+
+/* Additional mobile responsive styles */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+  
+  .search-button {
+    font-size: 13px;
+    padding: 0 16px;
+    margin: 8px 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 12px;
+  }
+  
+  .search-box {
+    height: 40px;
+    font-size: 14px;
+    padding: 0 12px;
+  }
+  
+  .search-button {
+    font-size: 12px;
+    padding: 0 12px;
+    height: 32px;
+    margin: 6px 2px;
+    min-width: 48px;
+  }
+}
+
+@media (max-width: 320px) {
+  .google-logo {
+    font-size: 28px;
+    letter-spacing: 0px;
+  }
+  
+  .search-button {
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    margin: 8px auto;
+  }
 }

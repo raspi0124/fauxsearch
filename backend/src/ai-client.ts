@@ -137,7 +137,7 @@ FAUXPEDIA KNOWLEDGE PANEL RULES:
 - Make it relevant to the search query but completely fictional
 - The result's language must be same as the query language`;
 
-    const userPrompt = `Generate search results and knowledge panel for: "${query}"`;
+    const userPrompt = `Generate search results and knowledge panel for query: "${query}"`;
 
     return await this.callGemini(systemPrompt, userPrompt, searchResultsSchema);
   }
@@ -200,7 +200,7 @@ The article must feel authentic to the title and expand naturally on the snippet
     const systemPrompt = `You are Fauxpedia's article generator that creates comprehensive, Wikipedia-style articles about completely fictional subjects.
 
 CRITICAL REQUIREMENTS:
-- Generate a complete encyclopedia article about "${title}"
+- Generate a complete encyclopedia article about query:"${title}"
 - Use Wikipedia-style formatting and structure
 - All content must be fictional but realistic and detailed
 - Include proper sections like Early Life, Career, Legacy, etc. (adjust based on subject type)
@@ -233,7 +233,7 @@ CSS STYLING:
 - Infobox styling with borders and background
 - Image styling with captions and alignment`;
 
-    const userPrompt = `Create a comprehensive Fauxpedia article about "${title}". Make it as detailed and realistic as a real Wikipedia article, but ensure all content is completely fictional.`;
+    const userPrompt = `Create a comprehensive Fauxpedia article about query:"${title}". Make it as detailed and realistic as a real Wikipedia article, but ensure all content is completely fictional.`;
 
     return await this.callGemini(
       systemPrompt,

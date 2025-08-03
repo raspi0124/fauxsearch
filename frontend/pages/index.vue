@@ -4,7 +4,7 @@
       <div class="google-logo">FauxSearch</div>
     </div>
     
-    <div style="width: 100%; max-width: 584px; margin-bottom: 30px;">
+    <div style="width: 100%; max-width: 584px; margin-bottom: 30px; padding: 0 20px;">
       <form @submit.prevent="performSearch">
         <input 
           v-model="query"
@@ -16,7 +16,7 @@
       </form>
     </div>
     
-    <div>
+    <div style="text-align: center; padding: 0 20px;">
       <button 
         @click="performSearch"
         class="search-button"
