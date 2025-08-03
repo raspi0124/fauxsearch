@@ -108,7 +108,7 @@ export class AIClient {
 SEARCH RESULTS RULES:
 - Generate exactly ${numResults} results
 - All content must be fictional but realistic, indistinguishable from real search results
-- DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real
+- DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real. DO NOT MENTION "FAUXSEARCH" IN THE RESULTS
 - The result's language must be same as the query language
 - Use plausible domains and recent dates (2024-2025)
 - Snippets: 2-3 sentences, max 160 characters
@@ -149,25 +149,30 @@ CRITICAL REQUIREMENT:
 - Use the EXACT title provided: "${searchResult.title}"
 - Expand on the snippet content: "${searchResult.snippet}"
 - Make the content feel like it's from the URL: ${searchResult.pseudoUrl}
+- The content must be fictional but realistic, indistinguishable from real websites
+- By default the content must be in Japanese, but if the query is in another language, the content must be in that language
+- DO NOT MENTION "FAUXSEARCH" IN THE CONTENT
 
 DESIGN VARIETY - Create realistic website layouts with these elements:
-- Professional header with site logo, navigation menu, search bar
-- Sidebar with related articles, categories, recent posts, or ads
-- Main content area with the article
-- Footer with links, contact info, social media
-- Use modern, professional CSS frameworks styling (Bootstrap-like, Material Design, or custom professional themes)
-- Vary layouts: news site, blog, corporate site, tech publication, academic journal, etc.
-- Include realistic interactive elements: buttons, links, forms, social sharing
+- Use modern, professional CSS styling
+- Vary layouts: news site, blog, corporate site, tech publication, academic journal, etc. Use different & most appropriate layouts based on the request.
+- Make it look like a real website, not just a simple styling page. Follow modern web design practices:
+  - Use CSS Grid/Flexbox for layout
+  - Include realistic typography (Google Fonts or similar)
+  - Responsive design for mobile and desktop
+  - Layouts such as: minimalist blog, news article, corporate landing page, academic journal, hero page, product showcase, etc.
+  - Use javascript for interactivity (e.g. dropdowns, modals)
+  - Use modern colors and gradients
+
+- Include realistic navigation menus, sidebars, footers...etc.
 
 TECHNICAL REQUIREMENTS:
 - Generate a complete, well-formed HTML page
 - Include <!DOCTYPE html> declaration
-- Add realistic meta tags, SEO tags, Open Graph tags
 - Add CSP meta tag: <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://imgen.raspi0124.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
 - Embed comprehensive professional CSS in <style> tag (responsive design)
-- Include 3-5 images: <img src="https://imgen.raspi0124.dev/gen?prompt=URL_ENCODED_PROMPT" alt="description">
+- Include up to 5 images: <img src="https://imgen.raspi0124.dev/gen?prompt=URL_ENCODED_PROMPT" alt="description">
 - Well-structured article content (600-1000 words) that expands on the snippet
-- Add realistic sidebar content, navigation, breadcrumbs, related articles
 - All content must be fictional but indistinguishable from real websites`;
 
     const userPrompt = `Create an article page that exactly matches this search result:
@@ -192,6 +197,8 @@ CRITICAL REQUIREMENTS:
 - Add infoboxes with key facts and dates
 - Include references to other fictional articles and sources
 - Use proper HTML structure with semantic tags
+- By default the content must be in Japanese, but if the query is in another language, the content must be in that language
+
 
 ARTICLE STRUCTURE:
 - Opening paragraph: Clear definition and brief overview

@@ -33,7 +33,7 @@
         <button @click="loadPage" class="search-button">再試行</button>
       </div>
 
-      <div v-else v-html="pageContent"></div>
+      <div v-else v-html="pageContent" @click="handleLinkClick"></div>
     </div>
   </div>
 </template>
@@ -56,6 +56,22 @@
     return "/search";
   });
 
+  const handleLinkClick = (event) => {
+    // Check if the clicked element is a link
+    const link = event.target.closest('a');
+    if (!link) return;
+    
+    const href = link.getAttribute('href');
+    if (!href) return;
+    
+    // Only handle internal FauxSearch links (starting with /page/)
+    if (href.startsWith('/page/')) {
+      event.preventDefault();
+      router.push(href);
+    }
+    // Let external links and other internal links work normally
+  };
+
   const loadPage = async () => {
     console.log('🎯 loadPage function called');
     
@@ -69,9 +85,9 @@
       return;
     }
 
-    // Decode the base64 data from URL to get page information
+    // Decode the URL-encoded JSON data to get page information
     try {
-      const decodedString = atob(decodeURIComponent(encodedData));
+      const decodedString = decodeURIComponent(encodedData);
       pageData.value = JSON.parse(decodedString);
       console.log('✅ Successfully decoded page data:', pageData.value);
     } catch (decodeError) {
@@ -100,9 +116,9 @@
     console.log('🚀 Starting API call to backend');
 
     try {
-      // Re-encode the data for the backend API call
-      const base64Data = btoa(JSON.stringify(pageData.value));
-      const apiUrl = `${config.public.apiBaseUrl}/page?data=${encodeURIComponent(base64Data)}`;
+      // Encode the data for the backend API call (URL-encoded)
+      const encodedData = encodeURIComponent(JSON.stringify(pageData.value));
+      const apiUrl = `${config.public.apiBaseUrl}/page?data=${encodedData}`;
       console.log('🌐 Making API call to:', apiUrl);
 
       const response = await $fetch(apiUrl, {
@@ -171,7 +187,7 @@
 
   .page-content {
     min-height: calc(100vh - 80px);
-    max-width: 900px;
+    width: 100%;
     margin: 0 auto;
     background: #fff;
     border-radius: 12px;

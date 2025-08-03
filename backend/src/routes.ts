@@ -3,7 +3,7 @@ import { AIClient } from './ai-client';
 import type { Env } from './types';
 
 // Process HTML content to replace external links with FauxSearch internal links
-function processHtmlLinks(html: string): string {
+function processHtmlLinks(html: string, pageContext?: { title?: string; snippet?: string; query?: string }): string {
   console.log('🔄 Processing HTML links on backend, input length:', html.length);
   
   if (!html || html.length < 100) {
@@ -17,8 +17,8 @@ function processHtmlLinks(html: string): string {
     const linkRegex = /<a\s+([^>]*\s+)?href="([^"]+)"([^>]*)>(.*?)<\/a>/gi;
     
     const processedHtml = html.replace(linkRegex, (match, beforeHref, href, afterHref, linkText) => {
-      // Skip internal links, Fauxpedia links, anchor links, and localhost links
-      if (!href || href.startsWith('/') || href.includes('fauxpedia') || href.startsWith('#') || href.includes('localhost')) {
+      // Skip only localhost links and existing /page/ links
+      if (!href || href.includes('localhost') || href.startsWith('/page/')) {
         return match; // Return original link unchanged
       }
       
@@ -26,17 +26,21 @@ function processHtmlLinks(html: string): string {
       
       const cleanLinkText = linkText.replace(/<[^>]*>/g, '').trim() || 'Related Article';
       
-      // Generate synthetic search result data
+      // Generate synthetic search result data with context from the current page
+      const contextualSnippet = pageContext?.title && pageContext?.snippet 
+        ? `Related to "${pageContext.title}": Explore detailed information about ${cleanLinkText}. This content builds upon the concepts discussed in the current article about ${pageContext.title.toLowerCase()}.`
+        : `Explore comprehensive information about ${cleanLinkText}. Learn more about this topic and discover related insights.`;
+      
       const syntheticResult = {
         title: cleanLinkText,
-        snippet: `Explore comprehensive information about ${cleanLinkText}. Learn more about this topic and discover related insights.`,
+        snippet: contextualSnippet,
         pseudoUrl: href,
         publishedAt: new Date().toISOString()
       };
       
-      // Create page data for the new link
+      // Create page data for the new link with inherited context
       const newPageData = {
-        query: cleanLinkText,
+        query: pageContext?.query || cleanLinkText,
         idx: 0,
         title: syntheticResult.title,
         snippet: syntheticResult.snippet,
@@ -44,10 +48,10 @@ function processHtmlLinks(html: string): string {
         publishedAt: syntheticResult.publishedAt
       };
       
-      // Encode the data and create FauxSearch internal link
-      const base64Data = btoa(JSON.stringify(newPageData));
-      const urlSafeBase64 = encodeURIComponent(base64Data);
-      const newHref = `/page/${urlSafeBase64}`;
+      // Encode the data and create FauxSearch internal link (using URL encoding for Unicode support)
+      const jsonString = JSON.stringify(newPageData);
+      const urlEncodedData = encodeURIComponent(jsonString);
+      const newHref = `/page/${urlEncodedData}`;
       
       console.log('🚀 Replacing link:', href, '->', newHref);
       
@@ -162,13 +166,13 @@ routes.get('/page', async (c) => {
       return c.json({ error: 'Data parameter is required' }, 400);
     }
     
-    // Decode base64 and parse JSON
+    // Decode URL-encoded JSON
     let decodedData;
     try {
-      const decodedString = atob(dataParam);
+      const decodedString = decodeURIComponent(dataParam);
       decodedData = JSON.parse(decodedString);
     } catch (decodeError) {
-      return c.json({ error: 'Invalid data parameter - must be valid base64-encoded JSON' }, 400);
+      return c.json({ error: 'Invalid data parameter - must be valid URL-encoded JSON' }, 400);
     }
     
     const { query, idx, title, snippet, pseudoUrl, publishedAt } = decodedData;
@@ -195,7 +199,12 @@ routes.get('/page', async (c) => {
       // Process HTML links to replace external links with FauxSearch internal links
       if (pageData.html && typeof pageData.html === 'string') {
         console.log('🔄 Processing HTML links for page content');
-        pageData.html = processHtmlLinks(pageData.html);
+        const pageContext = {
+          title: searchResult.title,
+          snippet: searchResult.snippet,
+          query: query.trim()
+        };
+        pageData.html = processHtmlLinks(pageData.html, pageContext);
       }
       
       return c.json(pageData);
@@ -278,7 +287,12 @@ routes.get('/fauxpedia/:title', async (c) => {
       // Process HTML links to replace external links with FauxSearch internal links
       if (articleData.html && typeof articleData.html === 'string') {
         console.log('🔄 Processing HTML links for Fauxpedia article');
-        articleData.html = processHtmlLinks(articleData.html);
+        const pageContext = {
+          title: articleData.title || decodedTitle,
+          snippet: `Fauxpedia article about ${decodedTitle}`,
+          query: decodedTitle
+        };
+        articleData.html = processHtmlLinks(articleData.html, pageContext);
       }
       
       return c.json(articleData);

@@ -44,11 +44,13 @@
         <div class="search-results-layout">
           <!-- Main search results column -->
           <div class="main-results">
-            <div v-for="(result, index) in results" :key="index" class="result-item">
-              <div 
-                @click="openPage(index)"
-                class="result-title"
-              >
+            <div 
+              v-for="(result, index) in results" 
+              :key="index" 
+              class="result-item"
+              @click="openPage(index)"
+            >
+              <div class="result-title">
                 {{ result.title }}
               </div>
               <div class="result-url">{{ result.pseudoUrl }}</div>
@@ -127,11 +129,11 @@ const openPage = (index) => {
     publishedAt: searchResult.publishedAt
   }
   
-  // Base64 encode the JSON data and make it URL-safe
-  const base64Data = btoa(JSON.stringify(pageData))
-  const urlSafeBase64 = encodeURIComponent(base64Data)
+  // URL encode the JSON data directly (simpler and Unicode-safe)
+  const jsonString = JSON.stringify(pageData)
+  const urlEncodedData = encodeURIComponent(jsonString)
   
-  router.push(`/page/${urlSafeBase64}`)
+  router.push(`/page/${urlEncodedData}`)
 }
 
 const formatDate = (dateString) => {
