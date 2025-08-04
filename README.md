@@ -1,255 +1,183 @@
 # FauxSearch
-となりの世界のインターネット - Google風フェイク検索エンジン
 
-FauxSearchは、Google風のUIで完全にAI生成されたフェイクコンテンツを提供する芸術作品です。検索結果からリンク先ページまで、すべてが瞬時にAIによって生成されます。
+> **インターネットの、一つの未来**  
+> LLM が織りなす、もう一つのデジタル世界
 
-## 🎯 プロジェクト概要
+FauxSearch は、完全に AI 生成された架空のインターネットを体験できる実験的な検索エンジンです。検索結果、ニュース記事、百科事典「Fauxpedia」の項目に至るまで、すべてが人工知能の「想像力」によって作り出されています。
 
-- **コンセプト**: Google風検索体験をフェイクで置き換え、情報信頼性・生成AI・検索汚染を批評的に味わう
-- **技術スタック**: 
-  - Frontend: Nuxt 3 (CSR) + Vue 3
-  - Backend: Cloudflare Workers + Hono
-  - AI: Gemini 2.5 Flash-Lite (Cloudflare AI Gateway経由)
-  - 画像生成: Gemini 2.0 Flash Preview
+---
 
-## 🏗️ プロジェクト構造
+## 🌟 このプロジェクトについて
+
+私たちが日常的に利用しているインターネット。しかし、そこに存在する情報は本当に「真実」なのでしょうか？
+
+近年、生成 AI の発達により、機械的に生成されたコンテンツがウェブ上に溢れ始めています。**FauxSearch**は、そんな未来のインターネットを先取りした芸術作品として、「**生成コンテンツによる検索汚染**」という現実に起こりつつある問題に光を当てています。
+
+> 「真実と虚構の境界が曖昧になる時代に、私たちはどのように情報と向き合うべきか」
+
+この問いに対する答えを一緒に考えてみませんか？
+
+### 🎨 アカデミック・コンテキスト
+
+本プロジェクトは、**筑波大学情報学群知識情報・図書館学類**の講義「**メディアアート**」の作品として制作されました。デジタル技術と芸術表現の融合、そして社会的な問題提起としてのアートの可能性を探求しています。
+
+## ✨ FauxSearch の世界
+
+### 🔍 **FauxSearch**
+
+架空のウェブサイトを検索できる検索エンジン。実在しないサイトの検索結果が、まるで現実のように表示されます。
+
+### 📚 **Fauxpedia**
+
+AI 生成の百科事典。存在しない人物、場所、概念について、まるで事実のような詳細な記事を読むことができます。
+
+### 📰 **フェイクニュース**
+
+完全に架空のニュース記事。現実と見分けがつかないほど精巧に作られた「もう一つの現実」を体験できます。
+
+## 🚀 技術スタック
+
+- **Frontend**: Nuxt 3 + Vue 3（モダンな SPA）
+- **Backend**: Cloudflare Workers + Hono（エッジコンピューティング）
+- **AI Engine**: Gemini 2.5 Flash + Gemini 2.0 Flash Preview
+- **Infrastructure**: Cloudflare AI Gateway（キャッシュ・レート制限管理）
+
+---
+
+## 🛠️ 開発者向け情報
+
+### プロジェクト構造
 
 ```
 another-internet/
-├── frontend/          # Nuxt CSRアプリ
-│   ├── pages/         # ルーティング（index, search, page）
-│   ├── components/    # Google風UIコンポーネント
-│   ├── assets/css/    # スタイル
-│   └── layouts/       # レイアウト
+├── frontend/          # Nuxt 3 SPA（Google風UI）
+│   ├── pages/         # ページルーティング
+│   ├── components/    # Vue コンポーネント
+│   └── layouts/       # レイアウト定義
 ├── backend/           # Cloudflare Workers API
-│   ├── src/           # Hono API実装
-│   │   ├── index.ts   # メインアプリ
-│   │   ├── routes.ts  # APIルート
-│   │   ├── ai-client.ts # AI統合
-│   │   └── middleware.ts # ミドルウェア
-│   └── wrangler.toml  # Workers設定
-└── shared/            # 共通型定義
-    └── types.ts
+│   └── src/           # Hono サーバー実装
+└── shared/            # 型定義
 ```
 
-## 🚀 開発環境セットアップ
+### 🚀 クイックスタート
 
-### 前提条件
-- Bun >= 1.0
-- Node.js >= 18
-- Cloudflare account
-- Google Gemini API key
+#### 必要な環境
 
-### 1. 依存関係のインストール
+- **Bun** (推奨) または Node.js
+- **Cloudflare アカウント**
+- **Google Gemini API キー**
+
+#### セットアップ手順
+
+1. **依存関係のインストール**
 
 ```bash
-# プロジェクトルートで
 bun install
-
-# フロントエンド
 cd frontend && bun install
-
-# バックエンド
 cd ../backend && bun install
 ```
 
-### 2. 環境変数の設定
+2. **Gemini API キーの設定**
 
-**backend/wrangler.toml** を編集:
-```toml
-[vars]
-AI_GATEWAY_URL = "https://gateway.ai.cloudflare.com/v1/YOUR_ACCOUNT_ID/YOUR_GATEWAY_ID/google-ai-studio"
-
-# Smart Placement設定 (最適なエッジロケーション自動選択)
-[placement]
-mode = "smart"
-```
-
-Gemini API keyをsecretsに設定:
 ```bash
 cd backend
 wrangler secret put GEMINI_KEY
-# プロンプトでAPIキーを入力
+# → APIキーを入力
 ```
 
-### 3. Cloudflare AI Gatewayの設定
+3. **Cloudflare AI Gateway の設定**
 
-1. Cloudflareダッシュボードで AI Gateway を作成
-2. Provider: Google AI Studio を選択
-3. キャッシュ設定: TTL 30日（2,592,000秒）
-4. Gateway URLをwrangler.tomlに設定
-   - 形式: `https://gateway.ai.cloudflare.com/v1/YOUR_ACCOUNT_ID/YOUR_GATEWAY_ID/google-ai-studio`
-   - **重要**: URLに `/v1/` パスが含まれていることを確認
+   - Cloudflare ダッシュボードで AI Gateway を作成
+   - Provider: Google AI Studio を選択
+   - `wrangler.toml` に Gateway URL を設定
 
-### 4. 開発サーバーの起動
+4. **開発サーバーの起動**
 
 ```bash
-# 両方のサーバーを同時起動
-bun run dev
-
-# または個別に起動
-bun run dev:frontend  # localhost:3000
-bun run dev:backend   # localhost:8787
+bun run dev    # フロントエンド・バックエンド同時起動
 ```
 
-## 📦 本番デプロイ
-
-### 1. バックエンドのデプロイ
+#### 本番デプロイ
 
 ```bash
-cd backend
-wrangler deploy
+cd backend && wrangler deploy           # Workers にバックエンドをデプロイ
+cd frontend && bun run build           # フロントエンドをビルド
+# → 生成された dist/ を Cloudflare Pages などにデプロイ
 ```
 
-### 2. フロントエンドのビルド・デプロイ
+### 🔧 技術詳細
 
-```bash
-cd frontend
-# API_BASE_URLを本番URLに設定
-echo "API_BASE_URL=https://your-worker.your-subdomain.workers.dev" > .env
-bun run build
-```
+#### AI 生成パラメータ
 
-生成された`dist/`フォルダをCloudflare Pages等にデプロイ
+- **テキスト生成**: Gemini 2.5 Flash
+- **画像生成**: Gemini 2.0 Flash Preview
+- **キャッシュ**: 30 日間（Cloudflare AI Gateway）
 
-## 🔧 設定
+#### セキュリティ対策
 
-### AI Generation Parameters
-- **Text Model**: gemini-2.5-flash-lite
-- **Image Model**: gemini-2.0-flash-preview-image-generation  
-- **Temperature**: 0.7 (創造性と一貫性のバランス)
-- **Top-P**: 0.9
-- **Top-K**: 40
-- **Cache TTL**: 30日
+- XSS 対策（CSP 埋め込み）
+- CORS 設定
+- レート制限（AI Gateway）
+- エラーハンドリング強化
 
-### Security Features
-- XSS対策 (CSP meta tag embedded in generated HTML)
-- CORS設定
-- Request logging with R2 storage
-- Rate limiting (AI Gateway)
-- Enhanced error handling for API failures
+#### API エンドポイント
 
-## 📊 API仕様
+- `POST /search` - 検索結果生成
+- `POST /page` - 個別ページ生成
+- `POST /news` - ニュース記事生成
+- `POST /fauxpedia` - 百科事典記事生成
+- `GET /imgen` - AI 画像生成
 
-### POST /search
-```json
-{
-  "query": "検索クエリ",
-  "n": 8
-}
-```
+---
 
-Response:
-```json
-{
-  "results": [
-    {
-      "title": "記事タイトル",
-      "snippet": "要約（160文字以内）",
-      "pseudoUrl": "https://example.com/path",
-      "publishedAt": "2025-08-02T10:00:00Z"
-    }
-  ]
-}
-```
+## ⚠️ 重要な注意事項
 
-### POST /page
-```json
-{
-  "query": "元の検索クエリ",
-  "idx": 2
-}
-```
+### 🎭 これは芸術作品です
 
-Response:
-```json
-{
-  "html": "<!DOCTYPE html>..."
-}
-```
+- **すべての情報は完全に架空**：実在の人物・団体・事件とは一切関係ありません
+- **教育・研究目的**：現代社会の情報問題について考察するためのツールです
+- **実用性はありません**：本物の検索エンジンとしての使用は想定していません
 
-### GET /imgen
-AI画像生成エンドポイント（Gemini 2.0 Flash Preview使用）
-```
-GET /imgen?prompt=URL_ENCODED_DESCRIPTION
-```
+### 💭 私たちが問いかけたいこと
 
-Response:
-- Content-Type: image/png
-- 生成された画像のバイナリデータ
+- AI 生成コンテンツが溢れる未来で、何を「真実」と信じますか？
+- 情報の「信頼性」は、どのように判断すべきでしょうか？
+- デジタル時代のメディアリテラシーとは何でしょうか？
 
-## ⚠️ 倫理的配慮
+---
 
-- すべてのコンテンツは完全に架空です
-- フッターに「自動生成・架空の情報」を明記
-- 教育・芸術目的の作品です
-- 本物の検索エンジンとしての使用は意図していません
+## 🎓 作品について
 
-## 📋 最新仕様確認・修正履歴
+このプロジェクトは、情報化社会における真実と虚構の境界線について考察する**インタラクティブ・アート作品**です。
 
-### 2025-08-04: Smart Placement・画像生成機能統合
-以下の新機能・改善を実施:
+現実のインターネットでも既に始まっている「AI 生成コンテンツによる情報汚染」を、安全で教育的な環境で体験することで、私たちが直面している問題について一緒に考えていただければと思います。
 
-1. **Smart Placement対応**: Cloudflare Workers Smart Placementを有効化
-   - 最適なエッジロケーションの自動選択
-   - レスポンス速度とユーザー体験の向上
-2. **AI画像生成機能**: Gemini 2.0 Flash Preview完全統合
-   - `/imgen` エンドポイント追加
-   - 外部サービス依存を排除し、完全自前実装
-   - 検索結果・記事内画像の品質向上
-3. **プロンプト最適化**: より自然な日本語コンテンツ生成
-4. **レスポンシブ対応強化**: UIの改善とモバイル対応向上
+**真実を見極める目を養うために、まずは「嘘」を知ることから始めませんか？**
 
-### 2025-08-02: o3による技術仕様検証・修正
-以下の重要な修正を実施:
+---
 
-1. **エンドポイントURL修正**: `/models/...` → `/v1/models/...`
-2. **認証ヘッダー修正**: `Authorization: Bearer` → `x-goog-api-key`
-3. **GenerationConfig修正**: `response_mime_type` → `responseMimeType` (camelCase)
-4. **エラーハンドリング強化**: 
-   - SERVICE_PROVISIONING エラー対応
-   - RATE_LIMIT エラー対応（Retry-After処理）
-   - PRECONDITION_ERROR 詳細分類
-5. **セキュリティ強化**: CSPをHTML生成時のmeta tagに埋め込み
-
-### レートリミット情報
-- **Free Tier**: 15 RPM / 1,000 RPD / 250k TPM
-- **有料Tier**: より高い制限値に拡張可能
-- **最大トークン**: 入力 1,048,576 / 出力 65,536
-
-## 🐛 トラブルシューティング
+## 🛠️ トラブルシューティング
 
 ### よくある問題
 
-1. **SERVICE_PROVISIONING**: "Service agents are being provisioned"
-   - 1-2分待ってから再試行
-   - 新しいGoogleプロジェクトでよく発生
+**API 関連**
 
-2. **RATE_LIMIT**: レート制限超過
-   - Free Tier: 15 RPM / 1,000 RPD / 250k TPM
-   - Retry-Afterヘッダーに従って待機
-   - 有料プランへのアップグレードを検討
+- `SERVICE_PROVISIONING`: 1-2 分待ってから再試行
+- `RATE_LIMIT`: Gemini API の制限に達した場合（Free tier: 15 RPM）
+- `認証エラー`: Gemini API キーの設定を確認
 
-3. **REGION_ERROR**: Gemini APIがリージョンでサポートされていない
-   - Workersの実行リージョンを確認
-   - AI Gatewayの設定を見直し
+**デプロイ関連**
 
-4. **認証エラー**: x-goog-api-key設定問題
-   - Gemini API keyが正しく設定されているか確認
-   - wrangler secrets listで確認
+- CORS エラー：フロントエンドの API_BASE_URL を確認
+- 404 エラー：AI Gateway URL の設定を確認
 
-5. **エンドポイントエラー**: 404 Not Found
-   - AI Gateway URLに `/v1/` が含まれているか確認
-   - Account IDとGateway IDが正しいか確認
+詳細なトラブルシューティングは、GitHub Issue までどうぞ。
 
-6. **キャッシュが効かない**: 
-   - AI Gateway設定でキャッシュが有効化されているか確認
-   - `cf-aig-cache-ttl` ヘッダーが正しく設定されているか確認
+## 📄 ライセンス
 
-7. **CORS エラー**:
-   - corsMiddlewareが正しく設定されているか確認
-   - フロントエンドのAPI_BASE_URLが正しいか確認
+このプロジェクトは**教育・芸術目的**で作成されており、商業利用は想定していません。
 
-## 📝 ライセンス
+---
 
-このプロジェクトは教育・芸術目的で作成されています。商業利用は想定していません。
+_「インターネットの、一つの未来」を一緒に体験してみませんか？_  
+**[🔍 FauxSearch を試してみる →](https://fauxsearch.raspi0124.dev)**

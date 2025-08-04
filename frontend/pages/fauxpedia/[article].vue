@@ -54,7 +54,7 @@
           <div class="article-footer">
             <div class="footer-note">
               ⚠️
-              これはすべて生成AIによって作成されたフィクションです。実際の情報ではありません。
+              本ページに掲載されている情報には、事実と異なる内容が含まれている場合があります。
             </div>
             <div class="footer-links">
               <NuxtLink to="/">トップ</NuxtLink>
