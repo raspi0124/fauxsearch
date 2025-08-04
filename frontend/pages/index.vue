@@ -10,7 +10,9 @@
   >
     <!-- Navigation Header -->
     <div class="nav-header">
-      <NuxtLink to="/about" class="about-link"> FauxSearchについて </NuxtLink>
+      <div class="nav-links">
+        <NuxtLink to="/about" class="about-link"> FauxSearchについて </NuxtLink>
+      </div>
     </div>
 
     <!-- Main Content -->
@@ -66,6 +68,15 @@
         <NuxtLink to="/about" class="footer-link">
           FauxSearchについて
         </NuxtLink>
+        <span class="footer-separator">|</span>
+        <a
+          href="https://github.com/raspi0124/fauxsearch"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-link"
+        >
+          GitHub
+        </a>
         <span class="footer-separator">|</span>
         <span class="footer-note">
           本Webサイトは、筑波大学講義「メディアアート」の作品として制作されました
