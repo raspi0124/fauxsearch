@@ -157,6 +157,84 @@ routes.post('/search', async (c) => {
   }
 });
 
+// News search endpoint
+routes.post('/news', async (c) => {
+  try {
+    const body = await c.req.json();
+    const { query, n = 10 } = body;
+    
+    if (!query || typeof query !== 'string') {
+      return c.json({ error: 'Query parameter is required' }, 400);
+    }
+    
+    if (query.trim().length === 0) {
+      return c.json({ error: 'Query cannot be empty' }, 400);
+    }
+    
+    if (n < 1 || n > 15) {
+      return c.json({ error: 'Number of results must be between 1 and 15' }, 400);
+    }
+    
+    const aiClient = new AIClient(c.env);
+    const resultJson = await aiClient.generateNewsResults(query.trim(), n);
+    
+    try {
+      const results = JSON.parse(resultJson);
+      return c.json(results);
+    } catch (parseError) {
+      console.error('Failed to parse news AI response as JSON:', parseError);
+      console.error('News AI Response:', resultJson);
+      return c.json({ error: 'Failed to generate news results' }, 500);
+    }
+    
+  } catch (error) {
+    console.error('News endpoint error:', error);
+    
+    if (error instanceof Error) {
+      if (error.message.includes('REGION_ERROR')) {
+        return c.json({ 
+          error: 'Service temporarily unavailable in your region',
+          retry: true 
+        }, 503);
+      }
+      
+      if (error.message.includes('SERVICE_PROVISIONING')) {
+        return c.json({ 
+          error: 'AI service is initializing, please retry in 1-2 minutes',
+          retry: true,
+          retryAfter: 120
+        }, 503);
+      }
+      
+      if (error.message.includes('RATE_LIMIT')) {
+        const retryMatch = error.message.match(/retry after (\d+) seconds/);
+        const retryAfter = retryMatch ? parseInt(retryMatch[1]) : 60;
+        return c.json({ 
+          error: 'Rate limit exceeded',
+          retry: true,
+          retryAfter
+        }, 429);
+      }
+      
+      if (error.message.includes('PRECONDITION_ERROR')) {
+        return c.json({ 
+          error: 'API configuration error, please contact support',
+          retry: false 
+        }, 500);
+      }
+      
+      if (error.message.includes('Gemini API error')) {
+        return c.json({ 
+          error: 'AI service temporarily unavailable',
+          retry: true 
+        }, 503);
+      }
+    }
+    
+    return c.json({ error: 'Internal server error' }, 500);
+  }
+});
+
 // Page content endpoint
 routes.get('/page', async (c) => {
   try {

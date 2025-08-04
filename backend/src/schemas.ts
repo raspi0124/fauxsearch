@@ -125,3 +125,43 @@ export const fauxpediaArticleSchema = {
   },
   required: ["html"]
 };
+
+export const newsResultsSchema = {
+  type: "object",
+  properties: {
+    results: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          title: {
+            type: "string",
+            description: "News article headline"
+          },
+          snippet: {
+            type: "string",
+            description: "News article excerpt (2-3 sentences, max 180 characters)"
+          },
+          pseudoUrl: {
+            type: "string",
+            description: "Realistic news URL like https://news.example.com/article-path"
+          },
+          publishedAt: {
+            type: "string",
+            description: "ISO datetime string (recent dates within last 30 days)"
+          },
+          source: {
+            type: "string",
+            description: "News source name (e.g., 'CNN', 'BBC News', 'TechCrunch')"
+          },
+          category: {
+            type: "string",
+            description: "News category (e.g., 'Politics', 'Technology', 'Sports', 'Business')"
+          }
+        },
+        required: ["title", "snippet", "pseudoUrl", "publishedAt", "source", "category"]
+      }
+    }
+  },
+  required: ["results"]
+};

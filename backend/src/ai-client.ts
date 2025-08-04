@@ -3,6 +3,7 @@ import {
   searchResultsSchema,
   pageContentSchema,
   fauxpediaArticleSchema,
+  newsResultsSchema,
 } from "./schemas";
 
 export class AIClient {
@@ -140,6 +141,40 @@ FAUXPEDIA KNOWLEDGE PANEL RULES:
     const userPrompt = `Generate search results and knowledge panel for query: "${query}"`;
 
     return await this.callGemini(systemPrompt, userPrompt, searchResultsSchema);
+  }
+
+  async generateNewsResults(
+    query: string,
+    numResults: number = 10
+  ): Promise<string> {
+    const systemPrompt = `You are FauxSearch's news search engine that generates realistic but completely fictional news articles and breaking news stories.
+
+NEWS RESULTS RULES:
+- Generate exactly ${numResults} news article results
+- All content must be fictional but realistic, indistinguishable from real news articles
+- DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real news
+- The result's language must be same as the query language
+- Use plausible news domains and recent dates (within last 30 days from now)
+- Headlines: Engaging, clickable news-style titles
+- Snippets: 2-3 sentences, max 180 characters, news-style lead paragraphs
+- URLs must look realistic and varied (news.example.com, cnn.com, bbc.com, etc.)
+- Sources: Use a variety of realistic news organizations
+- Categories: Politics, Technology, Sports, Business, Health, Science, Entertainment, World, etc.
+- Published dates: Recent dates within the last 30 days, with appropriate time distribution
+- Make content timely and newsworthy, as if reporting on current events
+
+CONTENT GUIDELINES:
+- Focus on breaking news, current events, and trending topics
+- Include variety: international news, local stories, business updates, tech announcements
+- Use journalistic tone and style
+- Headlines should be attention-grabbing but professional
+- Snippets should provide key information (who, what, when, where)
+- Ensure content diversity across different news categories
+- Make stories feel interconnected with current world events (fictional but believable)`;
+
+    const userPrompt = `Generate news search results for query: "${query}"`;
+
+    return await this.callGemini(systemPrompt, userPrompt, newsResultsSchema);
   }
 
   async generatePageContent(

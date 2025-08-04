@@ -10,7 +10,7 @@ FauxSearchは、Google風のUIで完全にAI生成されたフェイクコンテ
   - Frontend: Nuxt 3 (CSR) + Vue 3
   - Backend: Cloudflare Workers + Hono
   - AI: Gemini 2.5 Flash-Lite (Cloudflare AI Gateway経由)
-  - 画像生成: imgen.raspi0124.dev
+  - 画像生成: Gemini 2.0 Flash Preview
 
 ## 🏗️ プロジェクト構造
 
@@ -59,6 +59,10 @@ cd ../backend && bun install
 ```toml
 [vars]
 AI_GATEWAY_URL = "https://gateway.ai.cloudflare.com/v1/YOUR_ACCOUNT_ID/YOUR_GATEWAY_ID/google-ai-studio"
+
+# Smart Placement設定 (最適なエッジロケーション自動選択)
+[placement]
+mode = "smart"
 ```
 
 Gemini API keyをsecretsに設定:
@@ -111,7 +115,8 @@ bun run build
 ## 🔧 設定
 
 ### AI Generation Parameters
-- **Model**: gemini-2.5-flash-lite
+- **Text Model**: gemini-2.5-flash-lite
+- **Image Model**: gemini-2.0-flash-preview-image-generation  
 - **Temperature**: 0.7 (創造性と一貫性のバランス)
 - **Top-P**: 0.9
 - **Top-K**: 40
@@ -163,6 +168,16 @@ Response:
 }
 ```
 
+### GET /imgen
+AI画像生成エンドポイント（Gemini 2.0 Flash Preview使用）
+```
+GET /imgen?prompt=URL_ENCODED_DESCRIPTION
+```
+
+Response:
+- Content-Type: image/png
+- 生成された画像のバイナリデータ
+
 ## ⚠️ 倫理的配慮
 
 - すべてのコンテンツは完全に架空です
@@ -171,6 +186,19 @@ Response:
 - 本物の検索エンジンとしての使用は意図していません
 
 ## 📋 最新仕様確認・修正履歴
+
+### 2025-08-04: Smart Placement・画像生成機能統合
+以下の新機能・改善を実施:
+
+1. **Smart Placement対応**: Cloudflare Workers Smart Placementを有効化
+   - 最適なエッジロケーションの自動選択
+   - レスポンス速度とユーザー体験の向上
+2. **AI画像生成機能**: Gemini 2.0 Flash Preview完全統合
+   - `/imgen` エンドポイント追加
+   - 外部サービス依存を排除し、完全自前実装
+   - 検索結果・記事内画像の品質向上
+3. **プロンプト最適化**: より自然な日本語コンテンツ生成
+4. **レスポンシブ対応強化**: UIの改善とモバイル対応向上
 
 ### 2025-08-02: o3による技術仕様検証・修正
 以下の重要な修正を実施:

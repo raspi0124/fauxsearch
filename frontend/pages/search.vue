@@ -22,21 +22,41 @@
 
     <!-- Search Results -->
     <div class="search-results">
-      <div v-if="loading" style="text-align: center; padding: 50px;">
-        検索中...
+      <!-- Search Tabs -->
+      <div class="search-tabs">
+        <button 
+          @click="activeTab = 'all'"
+          :class="['tab-button', { 'active': activeTab === 'all' }]"
+        >
+          すべて
+        </button>
+        <button 
+          @click="switchToNewsTab"
+          :class="['tab-button', { 'active': activeTab === 'news' }]"
+        >
+          ニュース
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      <div v-if="loading || newsLoading" style="text-align: center; padding: 50px;">
+        {{ activeTab === 'news' ? 'ニュースを検索中...' : '検索中...' }}
       </div>
       
-      <div v-else-if="error" style="text-align: center; padding: 50px; color: #d93025;">
-        {{ error }}
+      <!-- Error State -->
+      <div v-else-if="error || newsError" style="text-align: center; padding: 50px; color: #d93025;">
+        {{ activeTab === 'news' ? newsError : error }}
         <br><br>
-        <button @click="performSearch" class="search-button">再試行</button>
+        <button @click="activeTab === 'news' ? performNewsSearch() : performSearch()" class="search-button">再試行</button>
       </div>
       
-      <div v-else-if="results.length === 0 && fauxpediaResults.length === 0" style="text-align: center; padding: 50px; color: #70757a;">
+      <!-- Empty Results -->
+      <div v-else-if="(activeTab === 'all' && results.length === 0 && fauxpediaResults.length === 0) || (activeTab === 'news' && newsResults.length === 0)" style="text-align: center; padding: 50px; color: #70757a;">
         検索結果が見つかりませんでした
       </div>
       
-      <div v-else>
+      <!-- All Tab Results -->
+      <div v-else-if="activeTab === 'all'">
         <div style="margin-bottom: 10px; color: #70757a; font-size: 14px;">
           約 {{ results.length + fauxpediaResults.length }} 件の結果
         </div>
@@ -95,6 +115,33 @@
           </div>
         </div>
       </div>
+      
+      <!-- News Tab Results -->
+      <div v-else-if="activeTab === 'news'">
+        <div style="margin-bottom: 10px; color: #70757a; font-size: 14px;">
+          約 {{ newsResults.length }} 件のニュース
+        </div>
+        
+        <div class="main-results">
+          <div 
+            v-for="(newsItem, index) in newsResults" 
+            :key="index" 
+            class="result-item"
+            @click="openNewsPage(index)"
+          >
+            <div class="result-title">
+              {{ newsItem.title }}
+            </div>
+            <div class="result-url">{{ newsItem.pseudoUrl }}</div>
+            <div class="result-snippet">{{ newsItem.snippet }}</div>
+            <div class="news-meta">
+              <span class="result-date">{{ formatDate(newsItem.publishedAt) }}</span>
+              <span class="news-source">{{ newsItem.source }}</span>
+              <span class="news-category">{{ newsItem.category }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -111,6 +158,13 @@ const fauxpediaResults = ref([])
 const knowledgePanel = ref(null)
 const loading = ref(false)
 const error = ref('')
+
+// News-related state
+const activeTab = ref('all')
+const newsResults = ref([])
+const newsLoading = ref(false)
+const newsError = ref('')
+const newsLoaded = ref(false)
 
 const performSearch = async () => {
   if (!query.value.trim()) {
@@ -149,6 +203,63 @@ const performSearch = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const performNewsSearch = async () => {
+  if (!query.value.trim()) return
+  
+  newsLoading.value = true
+  newsError.value = ''
+  
+  try {
+    const response = await $fetch(`${config.public.apiBaseUrl}/news`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: {
+        query: query.value.trim(),
+        n: 10
+      }
+    })
+    
+    newsResults.value = response.results || []
+    newsLoaded.value = true
+  } catch (err) {
+    newsError.value = 'ニュースの取得中にエラーが発生しました。もう一度お試しください。'
+    console.error('News search error:', err)
+  } finally {
+    newsLoading.value = false
+  }
+}
+
+const switchToNewsTab = () => {
+  activeTab.value = 'news'
+  // Lazy load news results only when tab is clicked for the first time
+  if (!newsLoaded.value && query.value.trim()) {
+    performNewsSearch()
+  }
+}
+
+const openNewsPage = (index) => {
+  const newsItem = newsResults.value[index]
+  if (!newsItem) return
+  
+  // Prepare data to be base64 encoded for URL
+  const pageData = {
+    query: query.value,
+    idx: index,
+    title: newsItem.title,
+    snippet: newsItem.snippet,
+    pseudoUrl: newsItem.pseudoUrl,
+    publishedAt: newsItem.publishedAt
+  }
+  
+  // URL encode the JSON data directly (simpler and Unicode-safe)
+  const jsonString = JSON.stringify(pageData)
+  const urlEncodedData = encodeURIComponent(jsonString)
+  
+  router.push(`/page/${urlEncodedData}`)
 }
 
 const openPage = (index) => {
@@ -203,6 +314,11 @@ onMounted(() => {
 watch(() => route.query.q, (newQuery) => {
   if (newQuery && newQuery.trim() && newQuery !== query.value) {
     query.value = newQuery
+    // Reset news state when query changes
+    newsResults.value = []
+    newsLoaded.value = false
+    newsError.value = ''
+    activeTab.value = 'all'
     performSearch()
   } else if (!newQuery || !newQuery.trim()) {
     // Redirect to home page if query becomes empty
@@ -444,6 +560,75 @@ watch(() => route.query.q, (newQuery) => {
   
   .fauxpedia-result {
     padding: 12px;
+  }
+}
+
+/* Tab Navigation Styles */
+.search-tabs {
+  display: flex;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #dadce0;
+}
+
+.tab-button {
+  background: none;
+  border: none;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #5f6368;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+}
+
+.tab-button:hover {
+  color: #1a73e8;
+}
+
+.tab-button.active {
+  color: #1a73e8;
+  border-bottom-color: #1a73e8;
+  font-weight: 500;
+}
+
+/* News Meta Styles */
+.news-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.news-source {
+  color: #70757a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.news-category {
+  color: #1a73e8;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  background: #e8f0fe;
+  padding: 2px 6px;
+  border-radius: 12px;
+}
+
+@media (max-width: 480px) {
+  .search-tabs {
+    margin-bottom: 12px;
+  }
+  
+  .tab-button {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  
+  .news-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }
 </style>
