@@ -17,3 +17,6 @@ preview_bucket_name = "fauxsearch-logs-preview"
 
 [observability.logs]
 enabled = true
+
+[placement]
+mode = "smart"
