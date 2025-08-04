@@ -1,4 +1,9 @@
-import type { Env, GeminiRequest, GeminiResponse } from "./types";
+import type { 
+  Env, 
+  OpenRouterRequest, 
+  OpenRouterResponse,
+  WorkersAIImageRequest
+} from "./types";
 import {
   searchResultsSchema,
   pageContentSchema,
@@ -8,34 +13,43 @@ import {
 export class AIClient {
   constructor(private env: Env) {}
 
-  private async callGemini(
+
+  private async callOpenRouter(
     systemPrompt: string,
     userPrompt: string,
+    model: string = "google/gemini-2.5-flash-lite",
     schema?: object
   ): Promise<string> {
-    const request: GeminiRequest = {
-      contents: [
+    const request: OpenRouterRequest = {
+      model: model,
+      messages: [
         {
-          role: "user",
-          parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }],
+          role: "system",
+          content: systemPrompt
         },
+        {
+          role: "user", 
+          content: userPrompt
+        }
       ],
-      generationConfig: {
-        ...(schema && {
-          responseMimeType: "application/json",
-          responseSchema: schema,
-        }),
-      },
+      ...(schema && {
+        response_format: {
+          type: "json_object",
+          schema: schema
+        }
+      })
     };
 
     try {
       const response = await fetch(
-        `${this.env.AI_GATEWAY_URL}/v1beta/models/gemini-2.5-flash-lite:generateContent`,
+        `${this.env.AI_GATEWAY_URL_OPENROUTER}/v1/chat/completions`,
         {
           method: "POST",
           headers: {
-            "x-goog-api-key": this.env.GEMINI_KEY,
+            "Authorization": `Bearer ${this.env.OPENROUTER_KEY}`,
             "Content-Type": "application/json",
+            "HTTP-Referer": "https://fauxsearch-api.raspi0124.workers.dev", // Optional: for OpenRouter analytics
+            "X-Title": "FauxSearch API", // Optional: for OpenRouter analytics
             "cf-aig-cache-ttl": "2592000", // 30 days
           },
           body: JSON.stringify(request),
@@ -44,29 +58,21 @@ export class AIClient {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("Gemini API error:", response.status, errorText);
+        console.error("OpenRouter API error:", response.status, errorText);
 
         // Handle specific error cases
-        if (
-          response.status === 400 &&
-          errorText.includes("FAILED_PRECONDITION")
-        ) {
-          if (errorText.includes("Service agents are being provisioned")) {
-            throw new Error(
-              "SERVICE_PROVISIONING: Service agents are being provisioned, please retry in 1-2 minutes"
-            );
-          } else if (errorText.includes("User location not supported")) {
-            throw new Error(
-              "REGION_ERROR: User location not supported for Gemini API"
-            );
-          } else {
-            throw new Error(
-              "PRECONDITION_ERROR: Failed precondition, check API permissions and configuration"
-            );
-          }
+        if (response.status === 400) {
+          throw new Error(
+            `OPENROUTER_REQUEST_ERROR: Bad request - ${errorText}`
+          );
         }
 
-        // Handle rate limiting
+        if (response.status === 401) {
+          throw new Error(
+            "OPENROUTER_AUTH_ERROR: Invalid API key or insufficient permissions"
+          );
+        }
+
         if (response.status === 429) {
           const retryAfter = response.headers.get("Retry-After") || "60";
           throw new Error(
@@ -74,27 +80,26 @@ export class AIClient {
           );
         }
 
-        throw new Error(`Gemini API error: ${response.status} ${errorText}`);
+        if (response.status === 402) {
+          throw new Error(
+            "OPENROUTER_PAYMENT_ERROR: Insufficient credits or payment required"
+          );
+        }
+
+        throw new Error(`OpenRouter API error: ${response.status} ${errorText}`);
       }
 
-      const result: GeminiResponse = await response.json();
+      const result: OpenRouterResponse = await response.json();
 
-      if (!result.candidates || result.candidates.length === 0) {
-        throw new Error("No candidates returned from Gemini API");
+      if (!result.choices || result.choices.length === 0) {
+        throw new Error("No choices returned from OpenRouter API");
       }
 
-      const responseText = result.candidates[0].content.parts[0].text;
-
-      // Handle potential markdown-wrapped JSON as fallback
-      // This ensures compatibility if Structured Output fails intermittently
-      if (responseText.includes("```json")) {
-        console.warn("Received markdown-wrapped JSON, cleaning up...");
-        return responseText.replace(/```json\s*|\s*```/g, "").trim();
-      }
+      const responseText = result.choices[0].message.content;
 
       return responseText;
     } catch (error) {
-      console.error("AI Client error:", error);
+      console.error("OpenRouter Client error:", error);
       throw error;
     }
   }
@@ -139,7 +144,7 @@ FAUXPEDIA KNOWLEDGE PANEL RULES:
 
     const userPrompt = `Generate search results and knowledge panel for query: "${query}"`;
 
-    return await this.callGemini(systemPrompt, userPrompt, searchResultsSchema);
+    return await this.callOpenRouter(systemPrompt, userPrompt, "google/gemini-2.5-flash-lite", searchResultsSchema);
   }
 
   async generatePageContent(
@@ -193,7 +198,7 @@ Original query: "${query}"
 
 The article must feel authentic to the title and expand naturally on the snippet content.`;
 
-    return await this.callGemini(systemPrompt, userPrompt, pageContentSchema);
+    return await this.callOpenRouter(systemPrompt, userPrompt, "google/gemini-2.5-flash-lite", pageContentSchema);
   }
 
   async generateFauxpediaArticle(title: string): Promise<string> {
@@ -235,36 +240,31 @@ CSS STYLING:
 
     const userPrompt = `Create a comprehensive Fauxpedia article about query:"${title}". Make it as detailed and realistic as a real Wikipedia article, but ensure all content is completely fictional.`;
 
-    return await this.callGemini(
+    return await this.callOpenRouter(
       systemPrompt,
       userPrompt,
+      "google/gemini-2.5-flash-lite",
       fauxpediaArticleSchema
     );
   }
 
   async generateImage(prompt: string): Promise<string> {
-    const systemPrompt = `You are FauxSearch's image generator that creates realistic but completely fictional images based on user prompts. Generate high-quality images that look like they could be real photographs or illustrations, but are entirely fictional, based on the prompt provided.`;
-    const userPrompt = `Generate an image based on the following prompt: "${prompt}"`;
+    // Enhance the prompt for better image generation
+    const enhancedPrompt = `Create a realistic but completely fictional image: ${prompt}. Style: professional, high-quality, photographic or illustration as appropriate for the subject matter.`;
 
-    const request: GeminiRequest = {
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }],
-        },
-      ],
-      generationConfig: {
-        responseModalities: ["TEXT", "IMAGE"],
-      },
+    const request: WorkersAIImageRequest = {
+      prompt: enhancedPrompt,
+      num_steps: 4, // Lightning model works well with fewer steps
+      guidance: 1.0 // Good default for lightning model
     };
 
     try {
       const response = await fetch(
-        `${this.env.AI_GATEWAY_URL}/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent`,
+        `${this.env.AI_GATEWAY_URL_WORKERS_AI}/@cf/bytedance/stable-diffusion-xl-lightning`,
         {
           method: "POST",
           headers: {
-            "x-goog-api-key": this.env.GEMINI_KEY,
+            "Authorization": `Bearer ${this.env.CLOUDFLARE_API_TOKEN}`,
             "Content-Type": "application/json",
             "cf-aig-cache-ttl": "2592000", // 30 days
           },
@@ -273,19 +273,26 @@ CSS STYLING:
       );
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error("Gemini Image API error:", response.status, errorText);
+        let errorText = "Unknown error";
+        try {
+          errorText = await response.text();
+        } catch (e) {
+          // If we can't read the error text, use the status
+          errorText = `HTTP ${response.status}`;
+        }
+        
+        console.error("Workers AI Image API error:", response.status, errorText);
 
-        // Handle specific error cases similar to Gemini
+        // Handle specific error cases
         if (response.status === 400) {
           throw new Error(
-            "GEMINI_IMAGE_REQUEST_ERROR: Invalid request parameters"
+            `WORKERS_AI_IMAGE_REQUEST_ERROR: Invalid request parameters - ${errorText}`
           );
         }
 
-        if (response.status === 403) {
+        if (response.status === 401) {
           throw new Error(
-            "GEMINI_IMAGE_AUTH_ERROR: Invalid API key or insufficient permissions"
+            "WORKERS_AI_AUTH_ERROR: Invalid API key or insufficient permissions"
           );
         }
 
@@ -296,30 +303,38 @@ CSS STYLING:
           );
         }
 
+        if (response.status === 402) {
+          throw new Error(
+            "WORKERS_AI_PAYMENT_ERROR: Insufficient credits for image generation"
+          );
+        }
+
         throw new Error(
-          `Gemini Image API error: ${response.status} ${errorText}`
+          `Workers AI Image API error: ${response.status} ${errorText}`
         );
       }
 
-      const result: GeminiResponse = await response.json();
-
-      if (!result.candidates || result.candidates.length === 0) {
-        throw new Error("No candidates returned from Gemini Image API");
+      // Workers AI returns binary image data directly, not JSON
+      const arrayBuffer = await response.arrayBuffer();
+      
+      if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+        throw new Error("No image data returned from Workers AI Image API");
       }
 
-      // Find the image part in the response
-      const parts = result.candidates[0].content.parts;
-      const imagePart = parts.find((part) =>
-        part.inlineData?.mimeType?.startsWith("image/")
-      );
-
-      if (!imagePart || !imagePart.inlineData) {
-        throw new Error("No images returned from Gemini Image API");
+      // Convert binary data to base64 in chunks to avoid call stack issues
+      const uint8Array = new Uint8Array(arrayBuffer);
+      let binaryString = '';
+      const chunkSize = 8192; // Process in chunks to avoid call stack overflow
+      
+      for (let i = 0; i < uint8Array.length; i += chunkSize) {
+        const chunk = uint8Array.slice(i, i + chunkSize);
+        binaryString += String.fromCharCode(...chunk);
       }
-
-      return imagePart.inlineData.data;
+      
+      const base64 = btoa(binaryString);
+      return base64;
     } catch (error) {
-      console.error("Image generation error:", error);
+      console.error("Image generation error:", error instanceof Error ? error.message : String(error));
       throw error;
     }
   }
