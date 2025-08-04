@@ -130,7 +130,7 @@ SEARCH RESULTS RULES (return in "results" field):
 - Generate exactly ${numResults} regular search results
 - All content must be fictional but realistic, indistinguishable from real search results (Meaning you must not mention that the content is fake/fictional)
 - DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real. DO NOT MENTION "FAUXSEARCH" IN THE RESULTS
-- The result's language must be same as the query language
+- By default the content must be in Japanese, if the query is in another language, the content can be in that language
 - Use plausible domains and recent dates (2024-2027)
 - Snippets: 2-3 sentences, max 160 characters
 - URLs must look realistic and varied
@@ -145,6 +145,7 @@ FAUXPEDIA SEARCH RESULTS RULES (return in "fauxpediaResults" field):
 - Last Modified: Recent dates (2024-2027)
 - Categories: 1-3 relevant categories (e.g., "People", "Technology", "History")
 - Make content encyclopedic and educational in tone
+- By default the content must be in Japanese, if the query is in another language, the content can be in that language
 
 FAUXPEDIA KNOWLEDGE PANEL RULES (return in "knowledgePanel" field):
 - ALWAYS generate a knowledge panel for every search query
@@ -157,7 +158,7 @@ FAUXPEDIA KNOWLEDGE PANEL RULES (return in "knowledgePanel" field):
 - Facts: 3-5 key facts with labels and values (Born, Founded, Location, Type, etc.)
 - Source: Always "Fauxpedia"
 - Make it relevant to the search query but completely fictional
-- The result's language must be same as the query language`;
+- By default the content must be in Japanese, if the query is in another language, the content can be in that language`;
 
     const userPrompt = `Generate search results and knowledge panel for query: "${query}"`;
 
@@ -183,11 +184,12 @@ NEWS RESULTS RULES:
 - Use plausible news domains and recent dates (within last 30 days from now: 2027-08-04)
 - Headlines: Engaging, clickable news-style titles
 - Snippets: 2-3 sentences, max 180 characters, news-style lead paragraphs
-- URLs must look realistic and varied (news.example.com, cnn.com, bbc.com, etc.)
+- URLs must look realistic and varied (cnn.com, bbc.com, www3.nhk.or.jp, etc.)
 - Sources: Use a variety of realistic news organizations
 - Categories: Politics, Technology, Sports, Business, Health, Science, Entertainment, World, etc.
 - Published dates: Recent dates within the last 30 days, with appropriate time distribution
 - Make content timely and newsworthy, as if reporting on current events
+- By default the content must be in Japanese, if the query is in another language, the content can be in that language
 
 CONTENT GUIDELINES:
 - Focus on breaking news, current events, and trending topics
@@ -231,7 +233,7 @@ CRITICAL REQUIREMENT:
 - Expand on the snippet content: "${searchResult.snippet}"
 - Make the content feel like it's from the URL: ${searchResult.pseudoUrl}
 - The content must be fictional but realistic, indistinguishable from real wikipedia articles - meaning you must not mention that the content is fake/fictional.
-- By default the content must be in Japanese, but if the query is in another language, the content must be in that language
+- By default the content must be in Japanese, if the query is in another language, the content can be in that language
 - DO NOT MENTION "FAUXSEARCH" IN THE CONTENT
 
 DESIGN VARIETY - Create realistic website layouts with these elements:
@@ -284,7 +286,7 @@ CRITICAL REQUIREMENTS:
 - Add infoboxes with key facts and dates
 - Include references to other fictional articles and sources
 - Use proper HTML structure with semantic tags
-- By default the content must be in Japanese, but if the query is in another language, the content must be in that language
+- By default the content must be in Japanese, if the query is in another language, the content can be in that language
 
 
 ARTICLE STRUCTURE:
