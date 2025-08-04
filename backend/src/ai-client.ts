@@ -1,8 +1,8 @@
-import type { 
-  Env, 
-  OpenRouterRequest, 
+import type {
+  Env,
+  OpenRouterRequest,
   OpenRouterResponse,
-  WorkersAIImageRequest
+  WorkersAIImageRequest,
 } from "./types";
 import {
   searchResultsSchema,
@@ -13,7 +13,6 @@ import {
 
 export class AIClient {
   constructor(private env: Env) {}
-
 
   private async callOpenRouter(
     systemPrompt: string,
@@ -26,19 +25,26 @@ export class AIClient {
       messages: [
         {
           role: "system",
-          content: systemPrompt
+          content: systemPrompt,
         },
         {
-          role: "user", 
-          content: userPrompt
-        }
+          role: "user",
+          content: userPrompt,
+        },
       ],
       ...(schema && {
         response_format: {
-          type: "json_object",
-          schema: schema
-        }
-      })
+          type: "json_schema",
+          json_schema: {
+            name: "structured_response",
+            strict: true,
+            schema: {
+              ...schema,
+              additionalProperties: false,
+            },
+          },
+        },
+      }),
     };
 
     try {
@@ -47,7 +53,7 @@ export class AIClient {
         {
           method: "POST",
           headers: {
-            "Authorization": `Bearer ${this.env.OPENROUTER_KEY}`,
+            Authorization: `Bearer ${this.env.OPENROUTER_KEY}`,
             "Content-Type": "application/json",
             "HTTP-Referer": "https://fauxsearch-api.raspi0124.workers.dev", // Optional: for OpenRouter analytics
             "X-Title": "FauxSearch API", // Optional: for OpenRouter analytics
@@ -87,7 +93,9 @@ export class AIClient {
           );
         }
 
-        throw new Error(`OpenRouter API error: ${response.status} ${errorText}`);
+        throw new Error(
+          `OpenRouter API error: ${response.status} ${errorText}`
+        );
       }
 
       const result: OpenRouterResponse = await response.json();
@@ -111,7 +119,14 @@ export class AIClient {
   ): Promise<string> {
     const systemPrompt = `You are FauxSearch, a fake search engine that generates realistic but completely fictional search results with a Fauxpedia knowledge panel.
 
-SEARCH RESULTS RULES:
+CRITICAL: You MUST return data in this exact JSON structure:
+{
+  "results": [...], 
+  "fauxpediaResults": [...],
+  "knowledgePanel": {...}
+}
+
+SEARCH RESULTS RULES (return in "results" field):
 - Generate exactly ${numResults} regular search results
 - All content must be fictional but realistic, indistinguishable from real search results
 - DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real. DO NOT MENTION "FAUXSEARCH" IN THE RESULTS
@@ -121,7 +136,7 @@ SEARCH RESULTS RULES:
 - URLs must look realistic and varied
 - Use a variety of fictional sources (news, blogs, academic, etc.)
 
-FAUXPEDIA SEARCH RESULTS RULES:
+FAUXPEDIA SEARCH RESULTS RULES (return in "fauxpediaResults" field):
 - Generate 2-4 Fauxpedia results that are relevant to the query
 - Create Wikipedia-style article results
 - Title: Article title (capitalize properly like Wikipedia)
@@ -131,13 +146,14 @@ FAUXPEDIA SEARCH RESULTS RULES:
 - Categories: 1-3 relevant categories (e.g., "People", "Technology", "History")
 - Make content encyclopedic and educational in tone
 
-FAUXPEDIA KNOWLEDGE PANEL RULES:
+FAUXPEDIA KNOWLEDGE PANEL RULES (return in "knowledgePanel" field):
 - ALWAYS generate a knowledge panel for every search query
 - Extract the main subject/entity from the search query
 - Create encyclopedia-style content similar to Wikipedia
 - Title: Main subject name (person, place, concept, etc.)
 - Summary: 2-3 sentences explaining what the subject is
 - Image: Use <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
+   - For the image, never try to retrieve the image from the internet, always generate it using the above URL
 - Facts: 3-5 key facts with labels and values (Born, Founded, Location, Type, etc.)
 - Source: Always "Fauxpedia"
 - Make it relevant to the search query but completely fictional
@@ -145,7 +161,12 @@ FAUXPEDIA KNOWLEDGE PANEL RULES:
 
     const userPrompt = `Generate search results and knowledge panel for query: "${query}"`;
 
-    return await this.callOpenRouter(systemPrompt, userPrompt, "google/gemini-2.5-flash-lite", searchResultsSchema);
+    return await this.callOpenRouter(
+      systemPrompt,
+      userPrompt,
+      "google/gemini-2.5-flash-lite",
+      searchResultsSchema
+    );
   }
 
   async generateNewsResults(
@@ -179,7 +200,12 @@ CONTENT GUIDELINES:
 
     const userPrompt = `Generate news search results for query: "${query}"`;
 
-    return await this.callGemini(systemPrompt, userPrompt, newsResultsSchema);
+    return await this.callOpenRouter(
+      systemPrompt,
+      userPrompt,
+      "google/gemini-2.5-flash-lite",
+      newsResultsSchema
+    );
   }
 
   async generatePageContent(
@@ -193,6 +219,11 @@ CONTENT GUIDELINES:
     }
   ): Promise<string> {
     const systemPrompt = `You are FauxSearch's content generator that creates realistic but completely fictional websites that look like real-world professional sites.
+
+CRITICAL: You MUST return data in this exact JSON structure:
+{
+  "html": "<!DOCTYPE html>..."
+}
 
 CRITICAL REQUIREMENT:
 - The page MUST match the search result exactly
@@ -222,6 +253,7 @@ TECHNICAL REQUIREMENTS:
 - Add CSP meta tag: <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://fauxsearch-api.raspi0124.workers.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
 - Embed comprehensive professional CSS in <style> tag (responsive design)
 - Include up to 1 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
+   - For the image, never try to retrieve the image from the internet, always generate it using the above URL
 - Well-structured article content (600-1000 words) that expands on the snippet
 - All content must be fictional but indistinguishable from real websites`;
 
@@ -233,7 +265,12 @@ Original query: "${query}"
 
 The article must feel authentic to the title and expand naturally on the snippet content.`;
 
-    return await this.callOpenRouter(systemPrompt, userPrompt, "google/gemini-2.5-flash-lite", pageContentSchema);
+    return await this.callOpenRouter(
+      systemPrompt,
+      userPrompt,
+      "google/gemini-2.5-flash-lite",
+      pageContentSchema
+    );
   }
 
   async generateFauxpediaArticle(title: string): Promise<string> {
@@ -262,6 +299,7 @@ HTML FORMATTING REQUIREMENTS:
 - Use semantic HTML tags (article, section, h1, h2, h3, p, etc.)
 - Create an infobox using table with CSS classes
 - Include up to 2 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
+   - For the image, never try to retrieve the image from the internet, always generate it using the above URL.
 - Add proper CSS classes for Wikipedia-style appearance
 - Include table of contents navigation
 - Add citation links [1], [2], etc.
@@ -290,7 +328,7 @@ CSS STYLING:
     const request: WorkersAIImageRequest = {
       prompt: enhancedPrompt,
       num_steps: 4, // Lightning model works well with fewer steps
-      guidance: 1.0 // Good default for lightning model
+      guidance: 1.0, // Good default for lightning model
     };
 
     try {
@@ -299,7 +337,7 @@ CSS STYLING:
         {
           method: "POST",
           headers: {
-            "Authorization": `Bearer ${this.env.CLOUDFLARE_API_TOKEN}`,
+            Authorization: `Bearer ${this.env.CLOUDFLARE_API_TOKEN}`,
             "Content-Type": "application/json",
             "cf-aig-cache-ttl": "2592000", // 30 days
           },
@@ -315,8 +353,12 @@ CSS STYLING:
           // If we can't read the error text, use the status
           errorText = `HTTP ${response.status}`;
         }
-        
-        console.error("Workers AI Image API error:", response.status, errorText);
+
+        console.error(
+          "Workers AI Image API error:",
+          response.status,
+          errorText
+        );
 
         // Handle specific error cases
         if (response.status === 400) {
@@ -351,25 +393,28 @@ CSS STYLING:
 
       // Workers AI returns binary image data directly, not JSON
       const arrayBuffer = await response.arrayBuffer();
-      
+
       if (!arrayBuffer || arrayBuffer.byteLength === 0) {
         throw new Error("No image data returned from Workers AI Image API");
       }
 
       // Convert binary data to base64 in chunks to avoid call stack issues
       const uint8Array = new Uint8Array(arrayBuffer);
-      let binaryString = '';
+      let binaryString = "";
       const chunkSize = 8192; // Process in chunks to avoid call stack overflow
-      
+
       for (let i = 0; i < uint8Array.length; i += chunkSize) {
         const chunk = uint8Array.slice(i, i + chunkSize);
         binaryString += String.fromCharCode(...chunk);
       }
-      
+
       const base64 = btoa(binaryString);
       return base64;
     } catch (error) {
-      console.error("Image generation error:", error instanceof Error ? error.message : String(error));
+      console.error(
+        "Image generation error:",
+        error instanceof Error ? error.message : String(error)
+      );
       throw error;
     }
   }

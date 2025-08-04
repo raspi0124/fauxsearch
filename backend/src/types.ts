@@ -47,6 +47,14 @@ export interface OpenRouterResponse {
     message: {
       content: string;
       role: string;
+      tool_calls?: Array<{
+        id: string;
+        type: "function";
+        function: {
+          name: string;
+          arguments: string;
+        };
+      }>;
     };
     finish_reason: string;
     index: number;
