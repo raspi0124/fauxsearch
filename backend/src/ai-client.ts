@@ -128,7 +128,7 @@ CRITICAL: You MUST return data in this exact JSON structure:
 
 SEARCH RESULTS RULES (return in "results" field):
 - Generate exactly ${numResults} regular search results
-- All content must be fictional but realistic, indistinguishable from real search results
+- All content must be fictional but realistic, indistinguishable from real search results (Meaning you must not mention that the content is fake/fictional)
 - DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real. DO NOT MENTION "FAUXSEARCH" IN THE RESULTS
 - The result's language must be same as the query language
 - Use plausible domains and recent dates (2024-2027)
@@ -137,7 +137,7 @@ SEARCH RESULTS RULES (return in "results" field):
 - Use a variety of fictional sources (news, blogs, academic, etc.)
 
 FAUXPEDIA SEARCH RESULTS RULES (return in "fauxpediaResults" field):
-- Generate 2-4 Fauxpedia results that are relevant to the query
+- Generate 3 Fauxpedia results that are relevant to the query
 - Create Wikipedia-style article results
 - Title: Article title (capitalize properly like Wikipedia)
 - Snippet: Wikipedia-style summary (2-3 sentences, max 200 characters)
