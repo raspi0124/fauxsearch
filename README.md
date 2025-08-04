@@ -17,9 +17,9 @@ FauxSearch は、完全に AI 生成された架空のインターネットを�
 
 この問いに対する答えを一緒に考えてみませんか？
 
-### 🎨 アカデミック・コンテキスト
+### 🎨 本プロジェクトの制作背景
 
-本プロジェクトは、**筑波大学情報学群知識情報・図書館学類**の講義「**メディアアート**」の作品として制作されました。デジタル技術と芸術表現の融合、そして社会的な問題提起としてのアートの可能性を探求しています。
+本プロジェクトは、**筑波大学情報学群知識情報・図書館学類**の講義「**メディアアート**」の作品として制作されました。
 
 ## ✨ FauxSearch の世界
 
@@ -37,7 +37,7 @@ AI 生成の百科事典。存在しない人物、場所、概念について�
 
 ## 🚀 技術スタック
 
-- **Frontend**: Nuxt 3 + Vue 3（モダンな SPA）
+- **Frontend**: Nuxt 3
 - **Backend**: Cloudflare Workers + Hono（エッジコンピューティング）
 - **AI Engine**: Gemini 2.5 Flash + Gemini 2.0 Flash Preview
 - **Infrastructure**: Cloudflare AI Gateway（キャッシュ・レート制限管理）
@@ -88,7 +88,6 @@ wrangler secret put GEMINI_KEY
 3. **Cloudflare AI Gateway の設定**
 
    - Cloudflare ダッシュボードで AI Gateway を作成
-   - Provider: Google AI Studio を選択
    - `wrangler.toml` に Gateway URL を設定
 
 4. **開発サーバーの起動**
@@ -156,26 +155,9 @@ cd frontend && bun run build           # フロントエンドをビルド
 
 ---
 
-## 🛠️ トラブルシューティング
-
-### よくある問題
-
-**API 関連**
-
-- `SERVICE_PROVISIONING`: 1-2 分待ってから再試行
-- `RATE_LIMIT`: Gemini API の制限に達した場合（Free tier: 15 RPM）
-- `認証エラー`: Gemini API キーの設定を確認
-
-**デプロイ関連**
-
-- CORS エラー：フロントエンドの API_BASE_URL を確認
-- 404 エラー：AI Gateway URL の設定を確認
-
-詳細なトラブルシューティングは、GitHub Issue までどうぞ。
-
 ## 📄 ライセンス
 
-このプロジェクトは**教育・芸術目的**で作成されており、商業利用は想定していません。
+このプロジェクトは**教育・芸術目的**で作成されており、商業利用は想定しておりません。
 
 ---
 
