@@ -111,7 +111,7 @@ SEARCH RESULTS RULES:
 - All content must be fictional but realistic, indistinguishable from real search results
 - DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real. DO NOT MENTION "FAUXSEARCH" IN THE RESULTS
 - The result's language must be same as the query language
-- Use plausible domains and recent dates (2024-2025)
+- Use plausible domains and recent dates (2024-2027)
 - Snippets: 2-3 sentences, max 160 characters
 - URLs must look realistic and varied
 - Use a variety of fictional sources (news, blogs, academic, etc.)
@@ -122,7 +122,7 @@ FAUXPEDIA SEARCH RESULTS RULES:
 - Title: Article title (capitalize properly like Wikipedia)
 - Snippet: Wikipedia-style summary (2-3 sentences, max 200 characters)
 - URL: Format as "fauxpedia.org/wiki/Article_Title" (underscores for spaces)
-- Last Modified: Recent dates (2024-2025)
+- Last Modified: Recent dates (2024-2027)
 - Categories: 1-3 relevant categories (e.g., "People", "Technology", "History")
 - Make content encyclopedic and educational in tone
 
@@ -132,7 +132,7 @@ FAUXPEDIA KNOWLEDGE PANEL RULES:
 - Create encyclopedia-style content similar to Wikipedia
 - Title: Main subject name (person, place, concept, etc.)
 - Summary: 2-3 sentences explaining what the subject is
-- Image: Use https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION
+- Image: Use <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
 - Facts: 3-5 key facts with labels and values (Born, Founded, Location, Type, etc.)
 - Source: Always "Fauxpedia"
 - Make it relevant to the search query but completely fictional
@@ -154,7 +154,7 @@ NEWS RESULTS RULES:
 - All content must be fictional but realistic, indistinguishable from real news articles
 - DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real news
 - The result's language must be same as the query language
-- Use plausible news domains and recent dates (within last 30 days from now)
+- Use plausible news domains and recent dates (within last 30 days from now: 2027-08-04)
 - Headlines: Engaging, clickable news-style titles
 - Snippets: 2-3 sentences, max 180 characters, news-style lead paragraphs
 - URLs must look realistic and varied (news.example.com, cnn.com, bbc.com, etc.)
@@ -194,7 +194,7 @@ CRITICAL REQUIREMENT:
 - Use the EXACT title provided: "${searchResult.title}"
 - Expand on the snippet content: "${searchResult.snippet}"
 - Make the content feel like it's from the URL: ${searchResult.pseudoUrl}
-- The content must be fictional but realistic, indistinguishable from real websites
+- The content must be fictional but realistic, indistinguishable from real wikipedia articles - meaning you must not mention that the content is fake/fictional.
 - By default the content must be in Japanese, but if the query is in another language, the content must be in that language
 - DO NOT MENTION "FAUXSEARCH" IN THE CONTENT
 
@@ -216,7 +216,7 @@ TECHNICAL REQUIREMENTS:
 - Include <!DOCTYPE html> declaration
 - Add CSP meta tag: <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://fauxsearch-api.raspi0124.workers.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
 - Embed comprehensive professional CSS in <style> tag (responsive design)
-- Include up to 1 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_PROMPT" alt="description"> Make sure to use a realistic description for the prompt, and encode it properly for the URL!
+- Include up to 1 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
 - Well-structured article content (600-1000 words) that expands on the snippet
 - All content must be fictional but indistinguishable from real websites`;
 
@@ -237,7 +237,7 @@ The article must feel authentic to the title and expand naturally on the snippet
 CRITICAL REQUIREMENTS:
 - Generate a complete encyclopedia article about query:"${title}"
 - Use Wikipedia-style formatting and structure
-- The content must be fictional but realistic, indistinguishable from real wikipedia articles - meaning you must not mention that the content is fake.
+- The content must be fictional but realistic, indistinguishable from real wikipedia articles - meaning you must not mention that the content is fake/fictional.
 - Include proper sections like Early Life, Career, Legacy, etc. (adjust based on subject type)
 - Add infoboxes with key facts and dates
 - Include references to other fictional articles and sources
@@ -256,7 +256,7 @@ ARTICLE STRUCTURE:
 HTML FORMATTING REQUIREMENTS:
 - Use semantic HTML tags (article, section, h1, h2, h3, p, etc.)
 - Create an infobox using table with CSS classes
-- Include up to 2 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!
+- Include up to 2 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
 - Add proper CSS classes for Wikipedia-style appearance
 - Include table of contents navigation
 - Add citation links [1], [2], etc.
