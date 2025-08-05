@@ -109,15 +109,8 @@ cd frontend && bun run build           # フロントエンドをビルド
 #### AI 生成パラメータ
 
 - **テキスト生成**: Gemini 2.5 Flash
-- **画像生成**: Gemini 2.0 Flash Preview
+- **画像生成**: Cloudflare Workers AI @cf/ByteDance/SDXL-Lightning
 - **キャッシュ**: 30 日間（Cloudflare AI Gateway）
-
-#### セキュリティ対策
-
-- XSS 対策（CSP 埋め込み）
-- CORS 設定
-- レート制限（AI Gateway）
-- エラーハンドリング強化
 
 #### API エンドポイント
 
