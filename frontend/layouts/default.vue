@@ -21,26 +21,4 @@
   });
 </script>
 
-<style scoped>
-  .ethical-notice {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(255, 235, 59, 0.9);
-    color: #333;
-    text-align: center;
-    padding: 8px;
-    font-size: 12px;
-    z-index: 1000;
-    backdrop-filter: blur(8px);
-    border-top: 1px solid rgba(0, 0, 0, 0.1);
-  }
 
-  @media (max-width: 768px) {
-    .ethical-notice {
-      font-size: 11px;
-      padding: 6px;
-    }
-  }
-</style>
