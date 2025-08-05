@@ -108,15 +108,14 @@
             <h2>技術的な仕組み</h2>
             <div class="technical-content">
               <p>
-                FauxSearchは、複数のLLMを組み合わせて動作しています。
+                FauxSearchは、複数のLLM等を組み合わせて動作しています。
                 検索クエリに応じて適切な架空の結果を生成し、
                 一貫性のある「架空のインターネット」を維持しています。
               </p>
               <ul class="feature-list">
                 <li>動的な検索結果生成</li>
                 <li>文脈を考慮した関連記事の生成</li>
-                <li>一貫性のある架空の人物・場所・出来事の管理</li>
-                <li>リアルタイムでの「架空ニュース」配信</li>
+                <li>検索結果・ページに応じた画像生成</li>
               </ul>
             </div>
           </section>
@@ -129,12 +128,6 @@
                 本プロジェクトは、<strong>筑波大学情報学群知識情報・図書館学類</strong>の
                 講義「<strong>メディアアート</strong>」の作品として制作されました。
               </p>
-              <p>
-                デジタル技術と芸術表現の融合、そして社会的な問題提起としてのアートの可能性を探求する
-                - そんな
-                「メディアアート」の理念に沿い、現代社会が直面する情報問題を
-                インタラクティブな体験として表現することを目指しました。
-              </p>
             </div>
           </section>
 
@@ -144,9 +137,6 @@
             <div class="nav-buttons">
               <NuxtLink to="/" class="nav-button primary">
                 検索を始める
-              </NuxtLink>
-              <NuxtLink to="/search?q=人工知能" class="nav-button secondary">
-                サンプル検索を試す
               </NuxtLink>
             </div>
           </section>
@@ -173,13 +163,31 @@
 <style scoped>
   .about-page {
     min-height: 100vh;
-    background: #fff;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: relative;
+  }
+
+  .about-page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(248, 249, 250, 0.98) 100%
+    );
   }
 
   .header {
-    border-bottom: 1px solid #dadce0;
+    border-bottom: 1px solid rgba(218, 220, 224, 0.3);
     padding: 20px 0;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 2;
   }
 
   .container {
@@ -212,30 +220,72 @@
 
   .content {
     padding: 40px 0;
+    position: relative;
+    z-index: 2;
   }
 
   .content-wrapper {
     line-height: 1.6;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
   }
 
   .hero-section {
     text-align: center;
     margin-bottom: 60px;
-    padding: 40px 0;
+    padding: 60px 0 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-section::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(
+      circle,
+      rgba(66, 133, 244, 0.1) 0%,
+      transparent 70%
+    );
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 0.3;
+    }
+    50% {
+      transform: scale(1.1) rotate(180deg);
+      opacity: 0.1;
+    }
   }
 
   .main-title {
-    font-size: 2.5rem;
+    font-size: 3rem;
     font-weight: 300;
     color: #202124;
-    margin-bottom: 16px;
+    margin-bottom: 24px;
     line-height: 1.2;
+    position: relative;
+    z-index: 1;
   }
 
   .subtitle {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     color: #5f6368;
-    font-weight: 300;
+    font-weight: 400;
+    position: relative;
+    z-index: 1;
+    opacity: 0.9;
   }
 
   section {
@@ -244,11 +294,22 @@
 
   h2 {
     font-size: 1.8rem;
-    font-weight: 400;
+    font-weight: 500;
     color: #202124;
     margin-bottom: 24px;
-    border-bottom: 2px solid #4285f4;
-    padding-bottom: 8px;
+    position: relative;
+    padding-bottom: 12px;
+  }
+
+  h2::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #4285f4 0%, #667eea 100%);
+    border-radius: 2px;
   }
 
   .description-content p,
@@ -268,16 +329,41 @@
   }
 
   .feature-card {
-    padding: 30px;
-    border: 1px solid #dadce0;
-    border-radius: 8px;
+    padding: 32px 24px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 16px;
     text-align: center;
-    transition: box-shadow 0.2s, transform 0.2s;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(66, 133, 244, 0.1),
+      transparent
+    );
+    transition: left 0.5s;
   }
 
   .feature-card:hover {
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px);
+    border-color: rgba(66, 133, 244, 0.3);
+  }
+
+  .feature-card:hover::before {
+    left: 100%;
   }
 
   .feature-icon {
@@ -299,18 +385,23 @@
   }
 
   .quote {
-    margin: 30px 0;
+    margin: 40px 0;
     text-align: center;
   }
 
   .quote blockquote {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     font-style: italic;
-    color: #4285f4;
-    padding: 20px;
-    border-left: 4px solid #4285f4;
-    background: #f8f9fa;
+    color: #1a237e;
+    font-weight: 500;
+    padding: 32px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #4285f4;
+    border-radius: 12px;
     margin: 0;
+    position: relative;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 4px 20px rgba(66, 133, 244, 0.15);
   }
 
   .feature-list {
@@ -335,10 +426,26 @@
   }
 
   .academic-section {
-    background: #f8f9fa;
-    padding: 30px;
-    border-radius: 8px;
-    border-left: 4px solid #4285f4;
+    background: linear-gradient(
+      135deg,
+      rgba(66, 133, 244, 0.08) 0%,
+      rgba(102, 126, 234, 0.05) 100%
+    );
+    padding: 40px;
+    border-radius: 16px;
+    border: 1px solid rgba(66, 133, 244, 0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .academic-section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, #4285f4 0%, #667eea 100%);
   }
 
   .nav-buttons {
@@ -349,34 +456,67 @@
   }
 
   .nav-button {
-    padding: 12px 24px;
-    border-radius: 24px;
+    padding: 14px 28px;
+    border-radius: 50px;
     text-decoration: none;
     font-weight: 500;
-    font-size: 14px;
-    transition: all 0.2s;
+    font-size: 15px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: inline-block;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nav-button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    transition: left 0.5s;
+  }
+
+  .nav-button:hover::before {
+    left: 100%;
   }
 
   .nav-button.primary {
-    background: #4285f4;
+    background: linear-gradient(135deg, #4285f4 0%, #667eea 100%);
     color: white;
+    border: none;
   }
 
   .nav-button.primary:hover {
-    background: #3367d6;
-    box-shadow: 0 2px 4px rgba(66, 133, 244, 0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(66, 133, 244, 0.4);
   }
 
   .nav-button.secondary {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.9);
     color: #4285f4;
-    border: 1px solid #4285f4;
+    border: 2px solid transparent;
+    background-image: linear-gradient(
+        rgba(255, 255, 255, 0.9),
+        rgba(255, 255, 255, 0.9)
+      ),
+      linear-gradient(135deg, #4285f4, #667eea);
+    background-origin: border-box;
+    background-clip: content-box, border-box;
   }
 
   .nav-button.secondary:hover {
-    background: #4285f4;
+    background-image: linear-gradient(135deg, #4285f4, #667eea),
+      linear-gradient(135deg, #4285f4, #667eea);
     color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(66, 133, 244, 0.3);
   }
 
   /* Responsive Design */
@@ -391,12 +531,17 @@
       text-align: center;
     }
 
+    .content-wrapper {
+      padding: 30px 20px;
+      margin: 0 10px;
+    }
+
     .main-title {
-      font-size: 2rem;
+      font-size: 2.2rem;
     }
 
     .subtitle {
-      font-size: 1rem;
+      font-size: 1.1rem;
     }
 
     .features-grid {
@@ -404,19 +549,28 @@
       gap: 20px;
     }
 
+    .feature-card {
+      padding: 24px 20px;
+    }
+
     .nav-buttons {
       flex-direction: column;
       align-items: center;
+      gap: 15px;
     }
 
     .nav-button {
-      width: 200px;
+      width: 220px;
       text-align: center;
     }
 
     .quote blockquote {
-      font-size: 1rem;
-      padding: 15px;
+      font-size: 1.1rem;
+      padding: 24px;
+    }
+
+    .academic-section {
+      padding: 30px 20px;
     }
   }
 
@@ -425,21 +579,44 @@
       padding: 20px 0;
     }
 
+    .content-wrapper {
+      padding: 24px 16px;
+      margin: 0 5px;
+    }
+
     .hero-section {
-      padding: 20px 0;
+      padding: 30px 0 20px;
       margin-bottom: 40px;
     }
 
     .main-title {
-      font-size: 1.8rem;
+      font-size: 1.9rem;
+    }
+
+    .subtitle {
+      font-size: 1rem;
     }
 
     .feature-card {
+      padding: 20px 16px;
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+    }
+
+    .quote blockquote {
+      font-size: 1rem;
       padding: 20px;
     }
 
     .academic-section {
-      padding: 20px;
+      padding: 24px 16px;
+    }
+
+    .nav-button {
+      width: 100%;
+      max-width: 280px;
     }
   }
 </style>
