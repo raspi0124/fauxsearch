@@ -120,17 +120,6 @@
             </div>
           </section>
 
-          <!-- Academic Section -->
-          <section class="academic-section">
-            <h2>制作背景</h2>
-            <div class="academic-content">
-              <p>
-                本プロジェクトは、<strong>筑波大学情報学群知識情報・図書館学類</strong>の
-                講義「<strong>メディアアート</strong>」の作品として制作されました。
-              </p>
-            </div>
-          </section>
-
           <!-- Navigation -->
           <section class="navigation-section">
             <h2>FauxSearchを体験する</h2>
@@ -153,8 +142,7 @@
     meta: [
       {
         name: "description",
-        content:
-          "FauxSearchは、LLMによって作り上げられた完全に架空なインターネットの世界です。生成コンテンツによる検索汚染問題にフォーカスを当てた実験的なプロジェクトです。",
+        content: "インターネットの、一つの未来 | あなたも試してみませんか?",
       },
     ],
   });
@@ -165,6 +153,12 @@
     min-height: 100vh;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     position: relative;
+    /* Local design tokens (scoped to about page) */
+    --brand: #1a73e8; /* accessible blue */
+    --ink: #0f172a; /* high-contrast text */
+    --surface: #ffffff; /* card surface */
+    --surface-2: #f8fafc; /* subtle tint */
+    --outline: #e5e7eb; /* neutral outline */
   }
 
   .about-page::before {
@@ -386,22 +380,33 @@
 
   .quote {
     margin: 40px 0;
-    text-align: center;
+    display: flex;
+    justify-content: center;
   }
 
   .quote blockquote {
-    font-size: 1.3rem;
-    font-style: italic;
-    color: #1a237e;
-    font-weight: 500;
-    padding: 32px;
-    background: rgba(255, 255, 255, 0.95);
-    border: 2px solid #4285f4;
-    border-radius: 12px;
+    /* Typography */
+    font-size: 1.25rem;
+    line-height: 1.8;
+    font-style: normal; /* Japanese text renders clearer without faux italics */
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+
+    /* Layout */
     margin: 0;
-    position: relative;
-    backdrop-filter: blur(5px);
-    box-shadow: 0 4px 20px rgba(66, 133, 244, 0.15);
+    padding: 28px 32px;
+    max-width: 60ch;
+    width: 100%;
+    text-align: left;
+    text-wrap: balance;
+
+    /* Visuals (contrast-safe) */
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--outline);
+    border-left: 6px solid var(--brand);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.06);
   }
 
   .feature-list {
@@ -567,6 +572,7 @@
     .quote blockquote {
       font-size: 1.1rem;
       padding: 24px;
+      max-width: 100%;
     }
 
     .academic-section {
@@ -617,6 +623,21 @@
     .nav-button {
       width: 100%;
       max-width: 280px;
+    }
+  }
+
+  /* Accessibility preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-section::before {
+      animation: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .quote blockquote {
+      border-left-width: 8px;
+      box-shadow: none;
+      background: var(--surface);
     }
   }
 </style>
