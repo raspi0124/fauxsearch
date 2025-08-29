@@ -6,6 +6,7 @@ export interface Env {
   OPENROUTER_KEY: string;
   CLOUDFLARE_API_TOKEN: string;
   LOGS: R2Bucket;
+  ENABLE_GROUNDING?: string; // 'true' to use Gemini grounding path for search/news
 }
 
 export interface GeminiRequest {
@@ -83,4 +84,3 @@ export interface WorkersAIImageResponse {
     message: string;
   }>;
 }
-

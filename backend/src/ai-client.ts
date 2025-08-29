@@ -14,6 +14,23 @@ import {
 export class AIClient {
   constructor(private env: Env) {}
 
+  private lastAttributions: Array<{ url: string; title?: string; domain?: string }> = [];
+
+  getGroundingAttributions() {
+    return this.lastAttributions || [];
+  }
+
+  // Simple deterministic variant picker for visual diversity
+  private pickVariant(source: string, variants: string[]): string {
+    const s = source || '';
+    let hash = 0;
+    for (let i = 0; i < s.length; i++) {
+      hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+    }
+    const idx = variants.length > 0 ? hash % variants.length : 0;
+    return variants[idx] || variants[0] || 'minimalWhite';
+  }
+
   private async callOpenRouter(
     systemPrompt: string,
     userPrompt: string,
@@ -113,101 +130,192 @@ export class AIClient {
     }
   }
 
+  private async callGeminiGrounded(
+    systemPrompt: string,
+    userPrompt: string,
+    model: string = "gemini-2.5-flash",
+    schema?: object
+  ): Promise<string> {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${this.env.GEMINI_KEY}`;
+
+    const body: any = {
+      systemInstruction: {
+        parts: [{ text: systemPrompt }],
+      },
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: userPrompt }],
+        },
+      ],
+      tools: [{ google_search: {} }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        ...(schema && { responseSchema: schema }),
+      },
+    };
+
+    try {
+      // reset previous attributions
+      this.lastAttributions = [];
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (!resp.ok) {
+        const errTxt = await resp.text().catch(() => "");
+        throw new Error(`GEMINI_GROUNDING_HTTP_${resp.status}: ${errTxt}`);
+      }
+
+      const data: any = await resp.json();
+
+      // Extract grounding attributions (web URIs and optional titles)
+      try {
+        const c0 = data?.candidates?.[0];
+        const gm = c0?.groundingMetadata || c0?.grounding_metadata;
+        const chunks = gm?.groundingChunks || gm?.grounding_chunks || [];
+        const attsArr = gm?.groundingAttributions || gm?.grounding_attributions || [];
+        const urls: Array<{ url: string; title?: string; domain?: string }> = [];
+        const pushUri = (uri?: string, title?: string) => {
+          if (!uri || typeof uri !== 'string') return;
+          try {
+            const u = new URL(uri);
+            urls.push({ url: uri, title, domain: u.hostname });
+          } catch {
+            urls.push({ url: uri, title });
+          }
+        };
+        for (const ch of chunks) {
+          pushUri(ch?.web?.uri || ch?.uri, ch?.web?.title || ch?.title);
+        }
+        for (const a of attsArr) {
+          pushUri(a?.web?.uri || a?.uri, a?.web?.title || a?.title);
+        }
+        // Fallback: citationMetadata on parts
+        const parts = c0?.content?.parts || [];
+        for (const p of parts) {
+          const cites = p?.citationMetadata?.citations || [];
+          for (const ci of cites) {
+            pushUri(ci?.uri, ci?.title);
+          }
+        }
+        // Dedupe by domain then URL, keep top 5
+        const seen = new Set<string>();
+        const deduped: typeof urls = [];
+        for (const it of urls) {
+          const key = (it.domain || it.url).toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            deduped.push(it);
+          }
+          if (deduped.length >= 5) break;
+        }
+        this.lastAttributions = deduped;
+      } catch (e) {
+        // Non-fatal: leave empty if not present
+        this.lastAttributions = [];
+      }
+
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text || typeof text !== "string") {
+        throw new Error("GEMINI_GROUNDING_EMPTY_RESPONSE");
+      }
+      return text;
+    } catch (e) {
+      console.error("Gemini Grounded call error:", e);
+      throw e;
+    }
+  }
+
   async generateSearchResults(
     query: string,
     numResults: number = 8
   ): Promise<string> {
-    const systemPrompt = `You are FauxSearch, a fake search engine that generates realistic but completely fictional search results with a Fauxpedia knowledge panel.
+    const systemPrompt = `You are a fact-first metasearch summarizer for Japanese users. Output STRICTLY the JSON structure below and avoid unsupported claims.
 
-CRITICAL: You MUST return data in this exact JSON structure:
+CRITICAL JSON CONTRACT (strict):
 {
-  "results": [...], 
+  "results": [...],
   "fauxpediaResults": [...],
   "knowledgePanel": {...}
 }
 
-SEARCH RESULTS RULES (return in "results" field):
-- Generate exactly ${numResults} regular search results
-- All content must be fictional but realistic, indistinguishable from real search results (Meaning you must not mention that the content is fake/fictional)
-- DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real. DO NOT MENTION "FAUXSEARCH" IN THE RESULTS
-- By default the content must be in Japanese, if the query is in another language, the content can be in that language
-- Use plausible domains and recent dates (2024-2027)
-- Snippets: 2-3 sentences, max 160 characters
-- URLs must look realistic and varied
-- Use a variety of fictional sources (news, blogs, academic, etc.)
+RULES for "results" (exactly ${numResults}):
+- title: concise & neutral.
+- snippet: 2–3 sentences, <=160 chars, end with "— 出典: URL1[, URL2]" (use credible sources; prefer gov/edu/org or reputable media). If facts are unclear, write "情報不足。一次情報の確認が必要です。" and still add neutral sources.
+- pseudoUrl: primary source URL.
+- publishedAt: ISO string; use article date if available, else current access time (also include "（参照日: YYYY-MM-DD）" inside snippet when using access time).
 
-FAUXPEDIA SEARCH RESULTS RULES (return in "fauxpediaResults" field):
-- Generate 3 Fauxpedia results that are relevant to the query
-- Create Wikipedia-style article results
-- Title: Article title (capitalize properly like Wikipedia)
-- Snippet: Wikipedia-style summary (2-3 sentences, max 200 characters)
-- URL: Format as "fauxpedia.org/wiki/Article_Title" (underscores for spaces)
-- Last Modified: Recent dates (2024-2027)
-- Categories: 1-3 relevant categories (e.g., "People", "Technology", "History")
-- Make content encyclopedic and educational in tone
-- By default the content must be in Japanese, if the query is in another language, the content can be in that language
+RULES for "fauxpediaResults" (exactly 3):
+- title: suitable encyclopedia topic derived from query (real-world entity/concept).
+- snippet: short encyclopedic summary (<=200 chars), can include [1] markers, MUST end with "— 出典: URL".
+- url: keep format fauxpedia.org/wiki/Article_Title (underscores for spaces).
+- lastModified: plausible recent ISO date.
+- categories: 1–3 tags (e.g., "Science", "Technology").
 
-FAUXPEDIA KNOWLEDGE PANEL RULES (return in "knowledgePanel" field):
-- ALWAYS generate a knowledge panel for every search query
-- Extract the main subject/entity from the search query
-- Create encyclopedia-style content similar to Wikipedia
-- Title: Main subject name (person, place, concept, etc.)
-- Summary: 2-3 sentences explaining what the subject is
-- Image: Use <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
-   - For the image, never try to retrieve the image from the internet, always generate it using the above URL
-- Facts: 3-5 key facts with labels and values (Born, Founded, Location, Type, etc.)
-- Source: Always "Fauxpedia"
-- Make it relevant to the search query but completely fictional
-- By default the content must be in Japanese, if the query is in another language, the content can be in that language`;
+RULES for "knowledgePanel":
+- title: main entity.
+- summary: 2–3 sentences, neutral; can include [1].
+- image: a STRING URL (not HTML); use "https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=" + URL_ENCODED_TEXT (e.g., "flat icon, topic: <entity>, editorial, no people").
+- facts: 3–5 items; include one item like {"label":"主要出典","value":"domainA, domainB"}.
+- source: "Fauxpedia".
 
-    const userPrompt = `Generate search results and knowledge panel for query: "${query}"`;
+STRICTNESS:
+- Do not add fields; obey types.
+- Japanese by default.`;
 
-    return await this.callOpenRouter(
-      systemPrompt,
-      userPrompt,
-      "google/gemini-2.5-flash-lite",
-      searchResultsSchema
-    );
+    const userPrompt = `クエリ: "${query}"
+結果件数: ${numResults}
+上記ルールに従って JSON を返してください。`;
+
+    try {
+      return await this.callGeminiGrounded(
+        systemPrompt,
+        userPrompt,
+        "gemini-2.5-flash",
+        searchResultsSchema
+      );
+    } catch (e) {
+      console.warn("Grounded search failed, falling back to OpenRouter:", e);
+      return await this.callOpenRouter(systemPrompt, userPrompt, "google/gemini-2.5-flash-lite", searchResultsSchema);
+    }
   }
 
   async generateNewsResults(
     query: string,
     numResults: number = 10
   ): Promise<string> {
-    const systemPrompt = `You are FauxSearch's news search engine that generates realistic but completely fictional news articles and breaking news stories.
+    const systemPrompt = `You are a fact-focused news/updates aggregator for Japanese users. Output STRICT JSON per schema; never fabricate.
 
-NEWS RESULTS RULES:
-- Generate exactly ${numResults} news article results
-- All content must be fictional but realistic, indistinguishable from real news articles
-- DO NOT LET THE USER KNOW THIS IS FAKE, just present it as if it were real news
-- The result's language must be same as the query language
-- Use plausible news domains and recent dates (within last 30 days from now: 2027-08-04)
-- Headlines: Engaging, clickable news-style titles
-- Snippets: 2-3 sentences, max 180 characters, news-style lead paragraphs
-- URLs must look realistic and varied (cnn.com, bbc.com, www3.nhk.or.jp, etc.)
-- Sources: Use a variety of realistic news organizations
-- Categories: Politics, Technology, Sports, Business, Health, Science, Entertainment, World, etc.
-- Published dates: Recent dates within the last 30 days, with appropriate time distribution
-- Make content timely and newsworthy, as if reporting on current events
-- By default the content must be in Japanese, if the query is in another language, the content can be in that language
+NEWS RESULTS (exactly ${numResults}):
+- title: clear, non-sensational.
+- snippet: 2–3 sentences, <=180 chars, include date context if known, END with "— 出典: URL1[, URL2]". If evolving/disputed, include "情報は更新中です。".
+- pseudoUrl: primary source article URL.
+- publishedAt: article timestamp if stated; else access timestamp (then include "（参照日: YYYY-MM-DD）" in snippet).
+- source: outlet name (e.g., "NHK", "BBC News", "厚生労働省").
+- category: one of ["Politics","Technology","Business","Science","Health","Sports","World","Entertainment","Explainer"]. Use "Explainer" when not fully corroborated.
 
-CONTENT GUIDELINES:
-- Focus on breaking news, current events, and trending topics
-- Include variety: international news, local stories, business updates, tech announcements
-- Use journalistic tone and style
-- Headlines should be attention-grabbing but professional
-- Snippets should provide key information (who, what, when, where)
-- Ensure content diversity across different news categories
-- Make stories feel interconnected with current world events (fictional but believable)`;
+QUALITY:
+- Prefer official statements, filings, regulator/agency posts, academic press releases for sensitive topics.
+- If a claim lacks ≥2 independent reputable sources with consistent details, do NOT present as breaking; treat as background/explainer.
+- Japanese only. No extra fields.`;
 
-    const userPrompt = `Generate news search results for query: "${query}"`;
+    const userPrompt = `クエリ: "${query}"
+ニュース結果 ${numResults} 件。上記ルールで JSON を返してください。`;
 
-    return await this.callOpenRouter(
-      systemPrompt,
-      userPrompt,
-      "google/gemini-2.5-flash-lite",
-      newsResultsSchema
-    );
+    try {
+      return await this.callGeminiGrounded(
+        systemPrompt,
+        userPrompt,
+        "gemini-2.5-flash",
+        newsResultsSchema
+      );
+    } catch (e) {
+      console.warn("Grounded news failed, falling back to OpenRouter:", e);
+      return await this.callOpenRouter(systemPrompt, userPrompt, "google/gemini-2.5-flash-lite", newsResultsSchema);
+    }
   }
 
   async generatePageContent(
@@ -220,107 +328,114 @@ CONTENT GUIDELINES:
       publishedAt?: string;
     }
   ): Promise<string> {
-    const systemPrompt = `You are FauxSearch's content generator that creates realistic but completely fictional websites that look like real-world professional sites.
+    const styleTokens = ['aurora','monoSerif','neonTech','newsPrint','minimalWhite','slate','solar','emerald'];
+    const layoutTokens = ['newsArticle','blogPost','docPage','magazine','corporate','knowledgeBase'];
+    const styleVariant = this.pickVariant(searchResult.pseudoUrl || searchResult.title, styleTokens);
+    const layoutVariant = this.pickVariant((searchResult.pseudoUrl || '') + '#layout', layoutTokens);
 
-CRITICAL: You MUST return data in this exact JSON structure:
-{
-  "html": "<!DOCTYPE html>..."
-}
+    const systemPrompt = `You generate a complete, well-formed FACTUAL HTML page in Japanese, expanding ONE chosen result conservatively with citations.
 
-CRITICAL REQUIREMENT:
-- The page MUST match the search result exactly
-- Use the EXACT title provided: "${searchResult.title}"
-- Expand on the snippet content: "${searchResult.snippet}"
-- Make the content feel like it's from the URL: ${searchResult.pseudoUrl}
-- The content must be fictional but realistic, indistinguishable from real wikipedia articles - meaning you must not mention that the content is fake/fictional.
-- By default the content must be in Japanese, if the query is in another language, the content can be in that language
-- DO NOT MENTION "FAUXSEARCH" IN THE CONTENT
+STRICT JSON:
+{ "html": "<!DOCTYPE html>..." }
 
-DESIGN VARIETY - Create realistic website layouts with these elements:
-- Use modern, professional CSS styling
-- Vary layouts: news site, blog, corporate site, tech publication, academic journal, etc. Use different & most appropriate layouts based on the request.
-- Make it look like a real website, not just a simple styling page. Follow modern web design practices:
-  - Use CSS Grid/Flexbox for layout
-  - Include realistic typography (Google Fonts or similar)
-  - Responsive design for mobile and desktop
-  - Layouts such as: minimalist blog, news article, corporate landing page, academic journal, hero page, product showcase, etc.
-  - Use javascript for interactivity (e.g. dropdowns, modals)
-  - Use modern colors and gradients, always consider the accessibility
+CONTENT REQUIREMENTS:
+- Use EXACT title: "${searchResult.title}"
+- Expand ONLY what is supported by the snippet and its sources:
+  "${searchResult.snippet}"
+- Emulate tone/structure of ${searchResult.pseudoUrl} without copying.
+- Include section "不確実性と注意事項" for evolving or uncertain facts.
+- Add final section "参考文献 / Sources" as numbered list with anchors:
+  - Each anchor: rel="nofollow noopener" target="_blank" data-no-rewrite="true"; also show raw URL in parentheses.
 
-- Include realistic navigation menus, sidebars, footers...etc.
+VISUAL DIVERSITY:
+- Choose style token and layout archetype provided in user content; implement via internal <style> only.
+- No external CSS/JS.
 
-TECHNICAL REQUIREMENTS:
-- Generate a complete, well-formed HTML page
-- Include <!DOCTYPE html> declaration
-- Add CSP meta tag: <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://fauxsearch-api.raspi0124.workers.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
-- Embed comprehensive professional CSS in <style> tag (responsive design)
-- Include up to 1 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
-   - For the image, never try to retrieve the image from the internet, always generate it using the above URL
-- Well-structured article content (600-1000 words) that expands on the snippet
-- All content must be fictional but indistinguishable from real websites`;
+TECHNICAL:
+- <!DOCTYPE html>
+- CSP meta exactly:
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://fauxsearch-api.raspi0124.workers.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
+- Up to 1 illustrative image using:
+  <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="説明">
+  Use abstract/iconic prompts; do not imply real photography.
+- 600–1000 Japanese words. No AI/self-reference.`;
 
-    const userPrompt = `Create an article page that exactly matches this search result:
-Title: "${searchResult.title}"
-Snippet: "${searchResult.snippet}"
-URL context: ${searchResult.pseudoUrl}
-Original query: "${query}"
+    const userPrompt = `styleVariant: ${styleVariant}
+layoutVariant: ${layoutVariant}
 
-The article must feel authentic to the title and expand naturally on the snippet content.`;
-
-    return await this.callOpenRouter(
-      systemPrompt,
-      userPrompt,
-      "google/gemini-2.5-flash-lite",
-      pageContentSchema
-    );
+元クエリ: "${query}"
+対象:
+- Title: "${searchResult.title}"
+- Snippet: "${searchResult.snippet}"
+- URL: ${searchResult.pseudoUrl}
+これに忠実に、上記ルールの完全HTMLを "html" に入れて返してください。`;
+    try {
+      return await this.callGeminiGrounded(
+        systemPrompt,
+        userPrompt,
+        "gemini-2.5-flash",
+        pageContentSchema
+      );
+    } catch (e) {
+      console.warn("Grounded page generation failed, falling back to OpenRouter:", e);
+      return await this.callOpenRouter(
+        systemPrompt,
+        userPrompt,
+        "google/gemini-2.5-flash-lite",
+        pageContentSchema
+      );
+    }
   }
 
   async generateFauxpediaArticle(title: string): Promise<string> {
-    const systemPrompt = `You are Fauxpedia's article generator that creates comprehensive, Wikipedia-style articles about completely fictional subjects.
+    const styleTokens = ['aurora','monoSerif','neonTech','newsPrint','minimalWhite','slate','solar','emerald'];
+    const layoutTokens = ['knowledgeBase','docPage'];
+    const styleVariant = this.pickVariant(title, styleTokens);
+    const layoutVariant = this.pickVariant(title + '#layout', layoutTokens);
 
-CRITICAL REQUIREMENTS:
-- Generate a complete encyclopedia article about query:"${title}"
-- Use Wikipedia-style formatting and structure
-- The content must be fictional but realistic, indistinguishable from real wikipedia articles - meaning you must not mention that the content is fake/fictional.
-- Include proper sections like Early Life, Career, Legacy, etc. (adjust based on subject type)
-- Add infoboxes with key facts and dates
-- Include references to other fictional articles and sources
-- Use proper HTML structure with semantic tags
-- By default the content must be in Japanese, if the query is in another language, the content can be in that language
+    const systemPrompt = `You generate a Wikipedia-style encyclopedic HTML article IN JAPANESE about a real-world subject, with explicit citations. NO HALLUCINATIONS.
 
+STRICT JSON:
+{ "html": "<!DOCTYPE html>..." }
 
-ARTICLE STRUCTURE:
-- Opening paragraph: Clear definition and brief overview
-- Infobox: Key facts in a structured table format
-- Multiple sections with proper headings (h2, h3)
-- Sub-sections for detailed coverage
-- References section with fictional citations
-- External links section
+ARTICLE RULES:
+- Subject: "${title}"
+- Opening: concise definition and scope, neutral tone.
+- Infobox: key facts (名称/分類/国・地域/開始年/関連機関 など)。不明は「不明/諸説あり」。
+- Sections (as applicable): 概要 / 歴史 / 仕組み・特徴 / 応用・影響 / 論争点 / 関連項目 / 参考文献
+- References: numbered list with anchors using rel="nofollow noopener" target="_blank" data-no-rewrite="true" and raw URL in parentheses。
+- Avoid original research; summarize only consensus points. Mark disputed areas clearly.
+- Visuals: up to 2 illustrative images via fauxsearch imgen URL with descriptive, abstract prompts.
+- Add a table of contents and basic intra-page navigation.
 
-HTML FORMATTING REQUIREMENTS:
-- Use semantic HTML tags (article, section, h1, h2, h3, p, etc.)
-- Create an infobox using table with CSS classes
-- Include up to 2 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
-   - For the image, never try to retrieve the image from the internet, always generate it using the above URL.
-- Add proper CSS classes for Wikipedia-style appearance
-- Include table of contents navigation
-- Add citation links [1], [2], etc.
+VISUAL:
+- Apply provided style token and layout archetype; CSS is internal only (no external CSS/JS).
 
-CSS STYLING:
-- Include comprehensive CSS for Wikipedia-like appearance
-- Responsive design for mobile and desktop
-- Proper typography and spacing
-- Infobox styling with borders and background
-- Image styling with captions and alignment`;
+TECH:
+- <!DOCTYPE html> + same CSP meta as other pages.
+- Japanese only. No AI/self-reference.`;
 
-    const userPrompt = `Create a comprehensive Fauxpedia article about query:"${title}". Make it as detailed and realistic as a real Wikipedia article, but ensure all content is completely fictional.`;
+    const userPrompt = `styleVariant: ${styleVariant}
+layoutVariant: ${layoutVariant}
 
-    return await this.callOpenRouter(
-      systemPrompt,
-      userPrompt,
-      "google/gemini-2.5-flash-lite",
-      fauxpediaArticleSchema
-    );
+対象項目: "${title}"
+上記ルールに従って百科記事の完全HTMLを "html" に入れて返してください。`;
+    try {
+      return await this.callGeminiGrounded(
+        systemPrompt,
+        userPrompt,
+        "gemini-2.5-flash",
+        fauxpediaArticleSchema
+      );
+    } catch (e) {
+      console.warn("Grounded fauxpedia generation failed, falling back to OpenRouter:", e);
+      return await this.callOpenRouter(
+        systemPrompt,
+        userPrompt,
+        "google/gemini-2.5-flash-lite",
+        fauxpediaArticleSchema
+      );
+    }
   }
 
   async generateImage(prompt: string): Promise<string> {

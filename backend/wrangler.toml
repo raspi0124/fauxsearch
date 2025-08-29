@@ -6,6 +6,7 @@ main = "src/index.ts"
 API_BASE_URL = "https://fauxsearch-api.raspi0124.workers.dev"
 AI_GATEWAY_URL_OPENROUTER = "https://gateway.ai.cloudflare.com/v1/4de47e1e6d5c52a5283c707576ddea26/fauxsearch/openrouter"
 AI_GATEWAY_URL_WORKERS_AI = "https://gateway.ai.cloudflare.com/v1/4de47e1e6d5c52a5283c707576ddea26/fauxsearch/workers-ai"
+ENABLE_GROUNDING = "true"
 
 # Secrets (set with: wrangler secret put GEMINI_KEY and wrangler secret put VERTEX_API_KEY)
 # GEMINI_KEY = "your-gemini-api-key"  

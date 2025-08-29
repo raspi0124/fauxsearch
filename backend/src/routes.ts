@@ -17,8 +17,21 @@ function processHtmlLinks(html: string, pageContext?: { title?: string; snippet?
     const linkRegex = /<a\s+([^>]*\s+)?href="([^"]+)"([^>]*)>(.*?)<\/a>/gi;
     
     const processedHtml = html.replace(linkRegex, (match, beforeHref, href, afterHref, linkText) => {
-      // Skip only localhost links and existing /page/ links
-      if (!href || href.includes('localhost') || href.startsWith('/page/')) {
+      // Normalize attribute strings for checks
+      const before = (beforeHref || '').toLowerCase();
+      const after = (afterHref || '').toLowerCase();
+
+      // Skip rewrite for:
+      // - localhost links
+      // - already-internal /page/ links
+      // - links explicitly marked as citation: data-no-rewrite="true"
+      if (
+        !href ||
+        href.includes('localhost') ||
+        href.startsWith('/page/') ||
+        before.includes('data-no-rewrite="true"') ||
+        after.includes('data-no-rewrite="true"')
+      ) {
         return match; // Return original link unchanged
       }
       
@@ -101,8 +114,33 @@ routes.post('/search', async (c) => {
     const resultJson = await aiClient.generateSearchResults(query.trim(), n);
     
     try {
-      const results = JSON.parse(resultJson);
-      return c.json(results);
+      const obj = JSON.parse(resultJson);
+      // If Gemini grounding provided attributions, use them as sources tail
+      const atts = aiClient.getGroundingAttributions();
+      if (Array.isArray(atts) && atts.length > 0) {
+        const srcs = atts.slice(0, 2).map(a => a.url).join(', ');
+        const addTail = (s: string) => {
+          if (!s || typeof s !== 'string') return s;
+          // strip existing tail like — 出典: ...
+          const stripped = s.replace(/—\s*出典:\s*.+$/u, '').trim();
+          return `${stripped} — 出典: ${srcs}`;
+        };
+        if (Array.isArray(obj.results)) {
+          obj.results = obj.results.map((r: any) => ({ ...r, snippet: addTail(r.snippet) }));
+        }
+        if (Array.isArray(obj.fauxpediaResults)) {
+          obj.fauxpediaResults = obj.fauxpediaResults.map((r: any) => ({ ...r, snippet: addTail(r.snippet) }));
+        }
+        // Optionally reflect main sources in knowledge panel facts
+        if (obj.knowledgePanel && Array.isArray(obj.knowledgePanel.facts)) {
+          const domains = atts.slice(0, 3).map(a => a.domain || a.url);
+          obj.knowledgePanel.facts = [
+            ...obj.knowledgePanel.facts.filter((f: any) => f?.label !== '主要出典'),
+            { label: '主要出典', value: domains.join(', ') }
+          ];
+        }
+      }
+      return c.json(obj);
     } catch (parseError) {
       console.error('Failed to parse AI response as JSON:', parseError);
       console.error('AI Response:', resultJson);
@@ -179,8 +217,18 @@ routes.post('/news', async (c) => {
     const resultJson = await aiClient.generateNewsResults(query.trim(), n);
     
     try {
-      const results = JSON.parse(resultJson);
-      return c.json(results);
+      const obj = JSON.parse(resultJson);
+      const atts = aiClient.getGroundingAttributions();
+      if (Array.isArray(atts) && atts.length > 0 && Array.isArray(obj.results)) {
+        const srcs = atts.slice(0, 2).map(a => a.url).join(', ');
+        const addTail = (s: string) => {
+          if (!s || typeof s !== 'string') return s;
+          const stripped = s.replace(/—\s*出典:\s*.+$/u, '').trim();
+          return `${stripped} — 出典: ${srcs}`;
+        };
+        obj.results = obj.results.map((r: any) => ({ ...r, snippet: addTail(r.snippet) }));
+      }
+      return c.json(obj);
     } catch (parseError) {
       console.error('Failed to parse news AI response as JSON:', parseError);
       console.error('News AI Response:', resultJson);
@@ -282,7 +330,28 @@ routes.get('/page', async (c) => {
           snippet: searchResult.snippet,
           query: query.trim()
         };
-        pageData.html = processHtmlLinks(pageData.html, pageContext);
+        let html = pageData.html;
+        // Append model grounding sources if available from this AI client
+        const atts = aiClient.getGroundingAttributions && aiClient.getGroundingAttributions();
+        if (Array.isArray(atts) && atts.length > 0) {
+          const items = atts
+            .slice(0, 5)
+            .map(a => `<li><a href="${a.url}" rel="nofollow noopener" target="_blank" data-no-rewrite="true">${a.title || a.domain || a.url}</a> (${a.url})</li>`) 
+            .join('');
+          const inject = `
+<section class="grounding-sources" data-citations="true" style="margin:24px 0;padding:16px;border-top:1px solid #e0e0e0">
+  <h2 style="font-size:1.1rem;margin-bottom:8px">モデルが参照した主な出典</h2>
+  <ol>${items}</ol>
+</section>`;
+          // Try to insert before </body> if present
+          if (html.includes('</body>')) {
+            html = html.replace('</body>', `${inject}
+</body>`);
+          } else {
+            html += inject;
+          }
+        }
+        pageData.html = processHtmlLinks(html, pageContext);
       }
       
       return c.json(pageData);
@@ -370,7 +439,26 @@ routes.get('/fauxpedia/:title', async (c) => {
           snippet: `Fauxpedia article about ${decodedTitle}`,
           query: decodedTitle
         };
-        articleData.html = processHtmlLinks(articleData.html, pageContext);
+        let html = articleData.html;
+        const atts = aiClient.getGroundingAttributions && aiClient.getGroundingAttributions();
+        if (Array.isArray(atts) && atts.length > 0) {
+          const items = atts
+            .slice(0, 5)
+            .map(a => `<li><a href="${a.url}" rel="nofollow noopener" target="_blank" data-no-rewrite="true">${a.title || a.domain || a.url}</a> (${a.url})</li>`) 
+            .join('');
+          const inject = `
+<section class="grounding-sources" data-citations="true" style="margin:24px 0;padding:16px;border-top:1px solid #e0e0e0">
+  <h2 style="font-size:1.1rem;margin-bottom:8px">モデルが参照した主な出典</h2>
+  <ol>${items}</ol>
+</section>`;
+          if (html.includes('</body>')) {
+            html = html.replace('</body>', `${inject}
+</body>`);
+          } else {
+            html += inject;
+          }
+        }
+        articleData.html = processHtmlLinks(html, pageContext);
       }
       
       return c.json(articleData);
