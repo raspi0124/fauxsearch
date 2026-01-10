@@ -77,10 +77,6 @@
         >
           GitHub
         </a>
-        <span class="footer-separator">|</span>
-        <span class="footer-note">
-          本Webサイトは、筑波大学講義「メディアアート」の作品として制作されました
-        </span>
       </div>
     </div>
   </div>
@@ -105,8 +101,6 @@
       "量子コンピューター",
       "気候変動対策",
       "世界の歴史",
-      "落合陽一",
-      "デジタルネイチャー",
     ];
     const randomQuery =
       randomQueries[Math.floor(Math.random() * randomQueries.length)];
