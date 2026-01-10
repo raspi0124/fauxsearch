@@ -39,8 +39,8 @@
       </div>
 
       <!-- Loading State -->
-      <div v-if="loading || newsLoading" style="text-align: center; padding: 50px;">
-        {{ activeTab === 'news' ? 'ニュースを検索中...' : '検索中...' }}
+      <div v-if="loading || newsLoading" class="main-results">
+        <SearchResultsSkeleton />
       </div>
       
       <!-- Error State -->

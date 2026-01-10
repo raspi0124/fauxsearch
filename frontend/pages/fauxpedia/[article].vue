@@ -25,10 +25,7 @@
     <!-- Main content -->
     <div class="fauxpedia-content">
       <div class="container">
-        <div v-if="loading" class="loading-state">
-          <div class="loading-spinner"></div>
-          <p>記事を読み込み中...</p>
-        </div>
+        <FauxpediaSkeleton v-if="loading" />
 
         <div v-else-if="error" class="error-state">
           <h2>記事が見つかりませんでした</h2>
