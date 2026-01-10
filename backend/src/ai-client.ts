@@ -12,7 +12,7 @@ import {
 } from "./schemas";
 
 export class AIClient {
-  constructor(private env: Env) {}
+  constructor(private env: Env) { }
 
   private async callOpenRouter(
     systemPrompt: string,
@@ -32,6 +32,12 @@ export class AIClient {
           content: userPrompt,
         },
       ],
+      provider: {
+        sort: {
+          by: "throughput",
+          partition: "none",
+        },
+      },
       ...(schema && {
         response_format: {
           type: "json_schema",

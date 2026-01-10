@@ -34,9 +34,22 @@ export interface OpenRouterRequest {
     role: "system" | "user" | "assistant";
     content: string;
   }>;
+  provider?: {
+    order?: string[];
+    allow_fallbacks?: boolean;
+    sort?: {
+      by: "price" | "throughput" | "latency";
+      partition?: "none" | "price";
+    };
+  };
   response_format?: {
-    type: "json_object";
+    type: "json_object" | "json_schema";
     schema?: object;
+    json_schema?: {
+      name: string;
+      strict: boolean;
+      schema: object;
+    };
   };
   max_tokens?: number;
   temperature?: number;

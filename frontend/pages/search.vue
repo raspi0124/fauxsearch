@@ -166,6 +166,9 @@ const newsLoading = ref(false)
 const newsError = ref('')
 const newsLoaded = ref(false)
 
+// Track if initial search has been performed to prevent duplicate calls
+const initialSearchDone = ref(false)
+
 const performSearch = async () => {
   if (!query.value.trim()) {
     // Redirect to home page if search query is empty
@@ -304,14 +307,20 @@ const formatDate = (dateString) => {
 onMounted(() => {
   if (query.value && query.value.trim()) {
     performSearch()
+    initialSearchDone.value = true
   } else if (!query.value || !query.value.trim()) {
     // Redirect to home page if no valid query on initial load
     router.push('/')
   }
 })
 
-// Watch for query parameter changes
-watch(() => route.query.q, (newQuery) => {
+// Watch for query parameter changes (skip if initial search already handled the same query)
+watch(() => route.query.q, (newQuery, oldQuery) => {
+  // Skip if this is triggered by the initial mount (oldQuery is undefined and we already did initial search)
+  if (oldQuery === undefined && initialSearchDone.value) {
+    return
+  }
+  
   if (newQuery && newQuery.trim() && newQuery !== query.value) {
     query.value = newQuery
     // Reset news state when query changes
