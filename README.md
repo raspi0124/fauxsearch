@@ -35,7 +35,7 @@ AI 生成の百科事典。存在しない人物、場所、概念について�
 
 - **Frontend**: Nuxt 3
 - **Backend**: Cloudflare Workers + Hono（エッジコンピューティング）
-- **AI Engine**: Gemini 2.5 Flash + Gemini 2.0 Flash Preview
+- **AI Engine**: Gemini 3.1 Flash Lite + Cloudflare Workers AI
 - **Infrastructure**: Cloudflare AI Gateway（キャッシュ・レート制限管理）
 
 ---
@@ -61,7 +61,7 @@ another-internet/
 
 - **Bun** (推奨) または Node.js
 - **Cloudflare アカウント**
-- **Google Gemini API キー**
+- **OpenRouter API キー**
 
 #### セットアップ手順
 
@@ -73,13 +73,15 @@ cd frontend && bun install
 cd ../backend && bun install
 ```
 
-2. **Gemini API キーの設定**
+2. **OpenRouter API キーの設定**
 
 ```bash
 cd backend
-wrangler secret put GEMINI_KEY
+wrangler secret put OPENROUTER_KEY
 # → APIキーを入力
 ```
+
+必要に応じて、`backend/wrangler.toml` の `OPENROUTER_TEXT_MODEL` を変更すれば別の OpenRouter モデルへ切り替えられます。
 
 3. **Cloudflare AI Gateway の設定**
 
@@ -104,7 +106,7 @@ cd frontend && bun run build           # フロントエンドをビルド
 
 #### AI 生成パラメータ
 
-- **テキスト生成**: Gemini 2.5 Flash
+- **テキスト生成**: Gemini 3.1 Flash Lite (`google/gemini-3.1-flash-lite-preview` via OpenRouter)
 - **画像生成**: Cloudflare Workers AI @cf/ByteDance/SDXL-Lightning
 - **キャッシュ**: 30 日間（Cloudflare AI Gateway）
 

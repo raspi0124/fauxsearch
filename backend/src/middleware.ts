@@ -1,5 +1,5 @@
 import { createMiddleware } from 'hono/factory';
-import type { Env } from './types';
+import type { AppVariables, Env } from './types';
 
 export const corsMiddleware = createMiddleware(async (c, next) => {
   await next();
@@ -22,7 +22,7 @@ export const securityMiddleware = createMiddleware<{ Bindings: Env }>(async (c, 
   // Note: CSP is now embedded in generated HTML via meta tag
 });
 
-export const loggingMiddleware = createMiddleware<{ Bindings: Env }>(async (c, next) => {
+export const loggingMiddleware = createMiddleware<{ Bindings: Env; Variables: AppVariables }>(async (c, next) => {
   const start = Date.now();
   const requestId = crypto.randomUUID();
   

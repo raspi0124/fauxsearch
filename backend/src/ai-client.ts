@@ -11,17 +11,24 @@ import {
   newsResultsSchema,
 } from "./schemas";
 
+const DEFAULT_OPENROUTER_TEXT_MODEL = "google/gemini-3.1-flash-lite-preview";
+
 export class AIClient {
   constructor(private env: Env) { }
+
+  private getTextModel(): string {
+    return this.env.OPENROUTER_TEXT_MODEL?.trim() || DEFAULT_OPENROUTER_TEXT_MODEL;
+  }
 
   private async callOpenRouter(
     systemPrompt: string,
     userPrompt: string,
-    model: string = "google/gemini-2.5-flash-lite",
-    schema?: object
+    schema?: object,
+    model?: string
   ): Promise<string> {
+    const selectedModel = model || this.getTextModel();
     const request: OpenRouterRequest = {
-      model: model,
+      model: selectedModel,
       messages: [
         {
           role: "system",
@@ -171,7 +178,6 @@ FAUXPEDIA KNOWLEDGE PANEL RULES (return in "knowledgePanel" field):
     return await this.callOpenRouter(
       systemPrompt,
       userPrompt,
-      "google/gemini-2.5-flash-lite",
       searchResultsSchema
     );
   }
@@ -211,7 +217,6 @@ CONTENT GUIDELINES:
     return await this.callOpenRouter(
       systemPrompt,
       userPrompt,
-      "google/gemini-2.5-flash-lite",
       newsResultsSchema
     );
   }
@@ -276,7 +281,6 @@ The article must feel authentic to the title and expand naturally on the snippet
     return await this.callOpenRouter(
       systemPrompt,
       userPrompt,
-      "google/gemini-2.5-flash-lite",
       pageContentSchema
     );
   }
@@ -324,7 +328,6 @@ CSS STYLING:
     return await this.callOpenRouter(
       systemPrompt,
       userPrompt,
-      "google/gemini-2.5-flash-lite",
       fauxpediaArticleSchema
     );
   }

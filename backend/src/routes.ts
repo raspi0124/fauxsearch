@@ -1,6 +1,10 @@
 import { Hono } from 'hono';
 import { AIClient } from './ai-client';
-import type { Env } from './types';
+import type { AppVariables, Env } from './types';
+
+function isTextGenerationServiceError(message: string): boolean {
+  return message.includes('OpenRouter API error') || message.includes('OPENROUTER_');
+}
 
 // Process HTML content to replace external links with FauxSearch internal links
 function processHtmlLinks(html: string, pageContext?: { title?: string; snippet?: string; query?: string }): string {
@@ -68,7 +72,7 @@ function processHtmlLinks(html: string, pageContext?: { title?: string; snippet?
   }
 }
 
-const routes = new Hono<{ Bindings: Env }>();
+const routes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
 // Health check
 routes.get('/health', (c) => {
@@ -145,7 +149,7 @@ routes.post('/search', async (c) => {
         }, 500);
       }
       
-      if (error.message.includes('Gemini API error')) {
+      if (isTextGenerationServiceError(error.message)) {
         return c.json({ 
           error: 'AI service temporarily unavailable',
           retry: true 
@@ -223,7 +227,7 @@ routes.post('/news', async (c) => {
         }, 500);
       }
       
-      if (error.message.includes('Gemini API error')) {
+      if (isTextGenerationServiceError(error.message)) {
         return c.json({ 
           error: 'AI service temporarily unavailable',
           retry: true 
@@ -328,7 +332,7 @@ routes.get('/page', async (c) => {
         }, 500);
       }
       
-      if (error.message.includes('Gemini API error')) {
+      if (isTextGenerationServiceError(error.message)) {
         return c.json({ 
           error: 'AI service temporarily unavailable',
           retry: true 
@@ -416,7 +420,7 @@ routes.get('/fauxpedia/:title', async (c) => {
         }, 500);
       }
       
-      if (error.message.includes('Gemini API error')) {
+      if (isTextGenerationServiceError(error.message)) {
         return c.json({ 
           error: 'AI service temporarily unavailable',
           retry: true 
@@ -501,7 +505,7 @@ routes.get('/imgen', async (c) => {
 
 // Handle OPTIONS for CORS
 routes.options('/*', (c) => {
-  return c.text('', 204);
+  return new Response(null, { status: 204 });
 });
 
 export default routes;

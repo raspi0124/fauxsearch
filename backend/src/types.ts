@@ -1,11 +1,14 @@
 export interface Env {
   AI_GATEWAY_URL_OPENROUTER: string;
   AI_GATEWAY_URL_WORKERS_AI: string;
-  GEMINI_KEY: string;
-  GEMINI_BILLED_KEY: string;
+  OPENROUTER_TEXT_MODEL?: string;
   OPENROUTER_KEY: string;
   CLOUDFLARE_API_TOKEN: string;
   LOGS: R2Bucket;
+}
+
+export interface AppVariables {
+  requestId: string;
 }
 
 export interface GeminiRequest {
