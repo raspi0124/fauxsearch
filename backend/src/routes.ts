@@ -21,8 +21,8 @@ function processHtmlLinks(html: string, pageContext?: { title?: string; snippet?
     const linkRegex = /<a\s+([^>]*\s+)?href="([^"]+)"([^>]*)>(.*?)<\/a>/gi;
     
     const processedHtml = html.replace(linkRegex, (match, beforeHref, href, afterHref, linkText) => {
-      // Skip only localhost links and existing /page/ links
-      if (!href || href.includes('localhost') || href.startsWith('/page/')) {
+      // Keep in-document anchors and already internal links intact.
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.includes('localhost') || href.startsWith('/page/') || href.startsWith('/fauxpedia/')) {
         return match; // Return original link unchanged
       }
       
@@ -257,7 +257,7 @@ routes.get('/page', async (c) => {
       return c.json({ error: 'Invalid data parameter - must be valid URL-encoded JSON' }, 400);
     }
     
-    const { query, idx, title, snippet, pseudoUrl, publishedAt } = decodedData;
+    const { query, idx, title, snippet, pseudoUrl, publishedAt, type, source, category } = decodedData;
     
     if (!query || typeof query !== 'string') {
       return c.json({ error: 'Query parameter is required in data' }, 400);
@@ -271,7 +271,7 @@ routes.get('/page', async (c) => {
       return c.json({ error: 'Title, snippet, and pseudoUrl are required in data' }, 400);
     }
     
-    const searchResult = { title, snippet, pseudoUrl, publishedAt };
+    const searchResult = { title, snippet, pseudoUrl, publishedAt, type, source, category };
     const aiClient = new AIClient(c.env);
     const pageJson = await aiClient.generatePageContent(query.trim(), idx, searchResult);
     

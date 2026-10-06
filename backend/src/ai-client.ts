@@ -223,14 +223,28 @@ CONTENT GUIDELINES:
 
   async generatePageContent(
     query: string,
-    _resultIndex: number,
+    resultIndex: number,
     searchResult: {
       title: string;
       snippet: string;
       pseudoUrl: string;
       publishedAt?: string;
+      type?: string;
+      source?: string;
+      category?: string;
     }
   ): Promise<string> {
+    const pageFormats = [
+      "an independent editorial magazine with a strong masthead and generous article typography",
+      "a field notes or research publication with a restrained, structured layout",
+      "a community or cultural site with warm colors and visual callouts",
+      "a technology or design journal with crisp grids and compact metadata",
+      "a public archive or institutional publication with clear navigation and a timeline",
+      "a niche enthusiast blog with a personal voice and useful side notes",
+    ];
+    const format = searchResult.type === "news"
+      ? "a news publication with a publication masthead, dateline, lead, reporting sections, and related coverage"
+      : pageFormats[resultIndex % pageFormats.length];
     const systemPrompt = `You are FauxSearch's content generator that creates realistic but completely fictional websites that look like real-world professional sites.
 
 CRITICAL: You MUST return data in this exact JSON structure:
@@ -243,32 +257,27 @@ CRITICAL REQUIREMENT:
 - Use the EXACT title provided: "${searchResult.title}"
 - Expand on the snippet content: "${searchResult.snippet}"
 - Make the content feel like it's from the URL: ${searchResult.pseudoUrl}
-- The content must be fictional but realistic, indistinguishable from real wikipedia articles - meaning you must not mention that the content is fake/fictional.
+- All named entities, events, data, quotes and citations must be invented. Do not copy real claims or impersonate a real publication.
 - By default the content must be in Japanese, if the query is in another language, the content can be in that language
 - DO NOT MENTION "FAUXSEARCH" IN THE CONTENT
 
-DESIGN VARIETY - Create realistic website layouts with these elements:
-- Use modern, professional CSS styling
-- Vary layouts: news site, blog, corporate site, tech publication, academic journal, etc. Use different & most appropriate layouts based on the request.
-- Make it look like a real website, not just a simple styling page. Follow modern web design practices:
-  - Use CSS Grid/Flexbox for layout
-  - Include realistic typography (Google Fonts or similar)
-  - Responsive design for mobile and desktop
-  - Layouts such as: minimalist blog, news article, corporate landing page, academic journal, hero page, product showcase, etc.
-  - Use javascript for interactivity (e.g. dropdowns, modals)
-  - Use modern colors and gradients, always consider the accessibility
-
-- Include realistic navigation menus, sidebars, footers...etc.
+DESIGN DIRECTION FOR THIS RESULT: ${format}.
+- Let the title, topic and URL context determine a distinctive fictional publication identity, color palette and typography.
+- Avoid a generic centered white card, repeated blue gradients, and the same layout for every result.
+- Use CSS Grid/Flexbox, responsive spacing, clear hierarchy and accessible contrast.
+- Include a useful masthead, navigation, article metadata, main content and footer. Use a sidebar only when it suits the format.
+- Keep all styles inside the generated document. Do not depend on JavaScript, external stylesheets or external fonts.
 
 TECHNICAL REQUIREMENTS:
 - Generate a complete, well-formed HTML page
 - Include <!DOCTYPE html> declaration
-- Add CSP meta tag: <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://fauxsearch-api.raspi0124.workers.dev data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self';">
-- Embed comprehensive professional CSS in <style> tag (responsive design)
+- Embed comprehensive CSS in a <style> tag, including a mobile breakpoint. Do not use scripts, forms, iframes or external resources other than the optional image below.
 - Include up to 1 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
    - For the image, never try to retrieve the image from the internet, always generate it using the above URL
-- Well-structured article content (600-1000 words) that expands on the snippet
-- All content must be fictional but indistinguishable from real websites`;
+- Write substantial original content, approximately 1,200-1,800 Japanese characters for Japanese output.
+- Include a specific opening, at least four meaningful sections, concrete details, and a closing or related-reading section. Avoid repeating the snippet or padding with generic claims.
+- For news, include a dateline, what happened, context, at least one clearly fictional attributed quote, and what comes next.
+- For other formats, adapt the sections to the subject: background, examples, process, evidence, consequences, or practical details as appropriate.`;
 
     const userPrompt = `Create an article page that exactly matches this search result:
 Title: "${searchResult.title}"
@@ -276,7 +285,11 @@ Snippet: "${searchResult.snippet}"
 URL context: ${searchResult.pseudoUrl}
 Original query: "${query}"
 
-The article must feel authentic to the title and expand naturally on the snippet content.`;
+Page type: ${searchResult.type || "web"}
+Publication: ${searchResult.source || "derive a fictional publication identity from the URL"}
+Category: ${searchResult.category || "derive from the topic"}
+
+The article must expand naturally on the snippet and use the requested design direction.`;
 
     return await this.callOpenRouter(
       systemPrompt,
@@ -291,7 +304,7 @@ The article must feel authentic to the title and expand naturally on the snippet
 CRITICAL REQUIREMENTS:
 - Generate a complete encyclopedia article about query:"${title}"
 - Use Wikipedia-style formatting and structure
-- The content must be fictional but realistic, indistinguishable from real wikipedia articles - meaning you must not mention that the content is fake/fictional.
+- All people, places, organizations, events, data, quotes and citations must be invented. Do not turn a real subject into a false factual claim.
 - Include proper sections like Early Life, Career, Legacy, etc. (adjust based on subject type)
 - Add infoboxes with key facts and dates
 - Include references to other fictional articles and sources
@@ -306,6 +319,8 @@ ARTICLE STRUCTURE:
 - Sub-sections for detailed coverage
 - References section with fictional citations
 - External links section
+- Write a substantial entry, approximately 1,500-2,200 Japanese characters for Japanese output, with at least five topic-specific sections and useful subsections.
+- Include concrete dates, relationships, examples and a compact chronology when they fit the subject. Avoid repetitive filler.
 
 HTML FORMATTING REQUIREMENTS:
 - Use semantic HTML tags (article, section, h1, h2, h3, p, etc.)
@@ -315,9 +330,10 @@ HTML FORMATTING REQUIREMENTS:
 - Add proper CSS classes for Wikipedia-style appearance
 - Include table of contents navigation
 - Add citation links [1], [2], etc.
+- Use internal anchor links for the table of contents and matching section IDs. Keep references explicitly fictional within the article's world.
 
 CSS STYLING:
-- Include comprehensive CSS for Wikipedia-like appearance
+- Include self-contained CSS for a distinctive reference-work appearance. Vary the infobox and lead treatment to suit a person, place, idea or event while retaining encyclopedic readability.
 - Responsive design for mobile and desktop
 - Proper typography and spacing
 - Infobox styling with borders and background
