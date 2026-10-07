@@ -10,6 +10,7 @@ import {
   fauxpediaArticleSchema,
   newsResultsSchema,
 } from "./schemas";
+import { choosePageDesign } from "./page-design";
 
 const DEFAULT_OPENROUTER_TEXT_MODEL = "google/gemini-3.1-flash-lite-preview";
 
@@ -232,52 +233,37 @@ CONTENT GUIDELINES:
       type?: string;
       source?: string;
       category?: string;
+      related?: boolean;
     }
   ): Promise<string> {
-    const pageFormats = [
-      "an independent editorial magazine with a strong masthead and generous article typography",
-      "a field notes or research publication with a restrained, structured layout",
-      "a community or cultural site with warm colors and visual callouts",
-      "a technology or design journal with crisp grids and compact metadata",
-      "a public archive or institutional publication with clear navigation and a timeline",
-      "a niche enthusiast blog with a personal voice and useful side notes",
-    ];
-    const format = searchResult.type === "news"
-      ? "a news publication with a publication masthead, dateline, lead, reporting sections, and related coverage"
-      : pageFormats[resultIndex % pageFormats.length];
-    const systemPrompt = `You are FauxSearch's content generator that creates realistic but completely fictional websites that look like real-world professional sites.
+    const design = choosePageDesign(query, resultIndex, searchResult.pseudoUrl, searchResult.type, searchResult.related);
+    const systemPrompt = `You create one complete website page in an entirely fictional internet. Every generated page should have the distinct identity and content structure of its own publication.
 
 CRITICAL: You MUST return data in this exact JSON structure:
 {
   "html": "<!DOCTYPE html>..."
 }
 
-CRITICAL REQUIREMENT:
-- The page MUST match the search result exactly
-- Use the EXACT title provided: "${searchResult.title}"
-- Expand on the snippet content: "${searchResult.snippet}"
-- Make the content feel like it's from the URL: ${searchResult.pseudoUrl}
-- All named entities, events, data, quotes and citations must be invented. Do not copy real claims or impersonate a real publication.
-- By default the content must be in Japanese, if the query is in another language, the content can be in that language
-- DO NOT MENTION "FAUXSEARCH" IN THE CONTENT
+SELECTED PAGE BRIEF (follow this brief visibly; it changes between search results):
+- Format: ${design.name}
+- Composition: ${design.layout}
+- Visual language: ${design.visual}
+- Content approach: ${design.content}
 
-DESIGN DIRECTION FOR THIS RESULT: ${format}.
-- Let the title, topic and URL context determine a distinctive fictional publication identity, color palette and typography.
-- Avoid a generic centered white card, repeated blue gradients, and the same layout for every result.
-- Use CSS Grid/Flexbox, responsive spacing, clear hierarchy and accessible contrast.
-- Include a useful masthead, navigation, article metadata, main content and footer. Use a sidebar only when it suits the format.
-- Keep all styles inside the generated document. Do not depend on JavaScript, external stylesheets or external fonts.
+CONTENT REQUIREMENTS:
+- Match the supplied search result exactly. Use its exact title as the page title and develop the snippet into a coherent, substantial page.
+- Default to Japanese; use another language only when the query is in that language.
+- Invent all names, events, numbers, quotations and citations. Do not copy real claims or impersonate an existing publication.
+- Write approximately 1,200-1,800 Japanese characters of original body content for Japanese output. Include at least four substantial, topic-specific sections and concrete details.
+- Let the chosen format shape section order and modules. Do not reuse the same headings, card grid or generic introduction across different pages.
+- For news: include a dateline, the event, context, an attributed quote from a fictional source and what happens next.
+- Make the page feel native to its fictional URL and publication. The surrounding app already labels generated material, so do not mention FauxSearch inside the generated page.
 
 TECHNICAL REQUIREMENTS:
-- Generate a complete, well-formed HTML page
-- Include <!DOCTYPE html> declaration
-- Embed comprehensive CSS in a <style> tag, including a mobile breakpoint. Do not use scripts, forms, iframes or external resources other than the optional image below.
-- Include up to 1 images: <img src="https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION" alt="description">  Make sure to use a realistic description for the prompt, and encode it properly for the URL!!! AND DO NOT FORGET TO USE THE CORRECT URL: https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION !
-   - For the image, never try to retrieve the image from the internet, always generate it using the above URL
-- Write substantial original content, approximately 1,200-1,800 Japanese characters for Japanese output.
-- Include a specific opening, at least four meaningful sections, concrete details, and a closing or related-reading section. Avoid repeating the snippet or padding with generic claims.
-- For news, include a dateline, what happened, context, at least one clearly fictional attributed quote, and what comes next.
-- For other formats, adapt the sections to the subject: background, examples, process, evidence, consequences, or practical details as appropriate.`;
+- Return a complete, valid HTML document with <!DOCTYPE html>, <html lang>, <head>, <body>, semantic landmarks, and a responsive viewport meta tag.
+- Put all CSS in a <style> tag in <head>. Make the selected composition recognisable at desktop and mobile sizes. Use no scripts, forms, iframes or external CSS/fonts.
+- Use at most one image. If useful, its source must be https://fauxsearch-api.raspi0124.workers.dev/imgen?prompt=URL_ENCODED_DESCRIPTION with a concise URL-encoded description and meaningful alt text. Do not fetch images elsewhere.
+- Use readable contrast and sizes. Avoid the default centered white card with a blue gradient. Use links only where they make sense; never point to a real person's page.`;
 
     const userPrompt = `Create an article page that exactly matches this search result:
 Title: "${searchResult.title}"
@@ -289,7 +275,7 @@ Page type: ${searchResult.type || "web"}
 Publication: ${searchResult.source || "derive a fictional publication identity from the URL"}
 Category: ${searchResult.category || "derive from the topic"}
 
-The article must expand naturally on the snippet and use the requested design direction.`;
+Use the selected page brief to produce a distinctive layout and detailed content grounded in this result.`;
 
     return await this.callOpenRouter(
       systemPrompt,
@@ -305,7 +291,7 @@ CRITICAL REQUIREMENTS:
 - Generate a complete encyclopedia article about query:"${title}"
 - Use Wikipedia-style formatting and structure
 - All people, places, organizations, events, data, quotes and citations must be invented. Do not turn a real subject into a false factual claim.
-- Include proper sections like Early Life, Career, Legacy, etc. (adjust based on subject type)
+- Choose headings from the actual subject type: a person may need life and work; a place may need geography and history; an event may need causes and chronology; a concept may need definition, development and uses. Do not reuse biography headings for other types.
 - Add infoboxes with key facts and dates
 - Include references to other fictional articles and sources
 - Use proper HTML structure with semantic tags
@@ -321,6 +307,7 @@ ARTICLE STRUCTURE:
 - External links section
 - Write a substantial entry, approximately 1,500-2,200 Japanese characters for Japanese output, with at least five topic-specific sections and useful subsections.
 - Include concrete dates, relationships, examples and a compact chronology when they fit the subject. Avoid repetitive filler.
+- Vary the infobox fields, opening paragraph and order of sections to fit this specific subject; do not generate the same article outline for every title.
 
 HTML FORMATTING REQUIREMENTS:
 - Use semantic HTML tags (article, section, h1, h2, h3, p, etc.)

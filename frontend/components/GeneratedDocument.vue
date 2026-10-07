@@ -4,7 +4,7 @@
     class="generated-document"
     :srcdoc="documentHtml"
     :title="title"
-    sandbox="allow-same-origin allow-top-navigation-by-user-activation"
+    sandbox="allow-same-origin"
     referrerpolicy="no-referrer"
     @load="resizeFrame"
   />

@@ -12,7 +12,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'AIが描く架空の検索結果、ニュース、百科事典を探索する実験的な検索エンジン。' }
+        { name: 'description', content: 'A Google-like search experience powered by AI - All content is generated and fictional' }
       ],
       link: [
         {

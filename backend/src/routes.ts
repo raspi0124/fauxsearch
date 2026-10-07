@@ -49,7 +49,8 @@ function processHtmlLinks(html: string, pageContext?: { title?: string; snippet?
         title: syntheticResult.title,
         snippet: syntheticResult.snippet,
         pseudoUrl: syntheticResult.pseudoUrl,
-        publishedAt: syntheticResult.publishedAt
+        publishedAt: syntheticResult.publishedAt,
+        related: true
       };
       
       // Encode the data and create FauxSearch internal link (using URL encoding for Unicode support)
@@ -257,7 +258,7 @@ routes.get('/page', async (c) => {
       return c.json({ error: 'Invalid data parameter - must be valid URL-encoded JSON' }, 400);
     }
     
-    const { query, idx, title, snippet, pseudoUrl, publishedAt, type, source, category } = decodedData;
+    const { query, idx, title, snippet, pseudoUrl, publishedAt, type, source, category, related } = decodedData;
     
     if (!query || typeof query !== 'string') {
       return c.json({ error: 'Query parameter is required in data' }, 400);
@@ -271,7 +272,7 @@ routes.get('/page', async (c) => {
       return c.json({ error: 'Title, snippet, and pseudoUrl are required in data' }, 400);
     }
     
-    const searchResult = { title, snippet, pseudoUrl, publishedAt, type, source, category };
+    const searchResult = { title, snippet, pseudoUrl, publishedAt, type, source, category, related: related === true };
     const aiClient = new AIClient(c.env);
     const pageJson = await aiClient.generatePageContent(query.trim(), idx, searchResult);
     

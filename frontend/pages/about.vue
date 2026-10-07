@@ -1,24 +1,643 @@
 <template>
   <div class="about-page">
-    <header class="topbar shell"><NuxtLink to="/" class="brand">F<span>✳</span>uxSearch</NuxtLink><NuxtLink to="/" class="header-link">検索に戻る ↗</NuxtLink></header>
-    <main>
-      <section class="hero shell"><p class="eyebrow">ABOUT / AN EXPERIMENT</p><h1>インターネットの、<br><em>一つの未来。</em></h1><div class="hero-bottom"><p>見慣れた検索画面の先で、私たちは何を「確か」だと感じるのでしょう。FauxSearchは、その感覚を探るための体験型作品です。</p><span aria-hidden="true">✳</span></div></section>
-      <section class="statement"><div class="shell statement-grid"><p class="section-label">01 / THE IDEA</p><div><h2>すべてが、<br>もっともらしい。</h2><p>FauxSearchでは、入力した言葉をもとにAIが検索結果、記事、ニュース、百科事典の項目を生成します。並ぶサイトや人物、出来事は架空のものです。それでも、タイトルや日付、説明文が揃うと、情報は急に本物らしく見えてきます。</p><p>この作品は、生成コンテンツが増える時代の検索体験を題材にしています。面白さと違和感の両方を味わいながら、普段どの手がかりで情報を信じているかを考える入口にしてください。</p></div></div></section>
-      <section class="how shell"><div class="section-top"><p class="section-label">02 / HOW TO EXPLORE</p><h2>ひとつの言葉から、<br>いくつもの入り口へ。</h2></div><div class="steps"><article><span>01</span><h3>言葉を入力</h3><p>思いついた言葉で検索します。具体的な言葉でも、ありえない組み合わせでも構いません。</p></article><article><span>02</span><h3>結果を見比べる</h3><p>ウェブの結果、ニュース、Fauxpediaの説明を行き来して、同じ話題の異なる見せ方を探します。</p></article><article><span>03</span><h3>記事の中へ進む</h3><p>気になった見出しを開くと、その結果に沿った架空の記事が生成されます。細部にどんな説得力があるか見てみてください。</p></article></div></section>
-      <section class="formats"><div class="shell"><p class="section-label">03 / THREE FORMATS</p><div class="formats-grid"><div><span class="format-icon">⌕</span><h3>検索結果</h3><p>短い要約とURLが並ぶ一覧。最初の印象は、たった数行で作られます。</p></div><div><span class="format-icon">▤</span><h3>ニュース</h3><p>見出し、媒体名、日付。報道の形式が物語に現実味を与えます。</p></div><div><span class="format-icon">✳</span><h3>Fauxpedia</h3><p>項目の整理、年表、参考情報。体系的な見た目が理解を助け、ときに判断を迷わせます。</p></div></div></div></section>
-      <section class="reflection shell"><p class="section-label">04 / TAKEAWAY</p><blockquote>「本当らしい」と感じたのは、<br>文章の中身だろうか。<br>それとも、見た目だろうか。</blockquote><div><h2>画面を閉じたあとにも。</h2><p>ここにある情報は調査や判断の根拠には使えません。現実の情報を確かめるときは、出典の実在、一次資料、日付、ほかの独立した情報源を確認してください。</p><p>FauxSearchは答えを示す道具ではありません。情報の読み方を、少しだけ立ち止まって考えるための場所です。</p></div></section>
-      <section class="cta"><div class="shell cta-inner"><div><p class="eyebrow">START EXPLORING</p><h2>では、最初の言葉を。</h2></div><NuxtLink to="/">検索を始める ↗</NuxtLink></div></section>
-    </main>
-    <footer class="shell footer"><span>FauxSearch / A fictional internet</span><a href="https://github.com/raspi0124/fauxsearch" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+    <!-- Header -->
+    <div class="header">
+      <div class="container">
+        <NuxtLink to="/" class="logo-link">
+          <div class="logo">FauxSearch</div>
+        </NuxtLink>
+        <div class="page-title">FauxSearchについて</div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+      <div class="container">
+        <div class="content-wrapper">
+          <!-- Hero Section -->
+          <section class="hero-section">
+            <h1 class="main-title">インターネットの、一つの未来</h1>
+            <p class="subtitle">
+              LLMが織りなす、もう一つのデジタル世界へようこそ
+            </p>
+          </section>
+
+          <!-- Main Description -->
+          <section class="description-section">
+            <h2>このプロジェクトについて</h2>
+            <div class="description-content">
+              <p>
+                私たちが日常的に利用しているインターネット。しかし、そこに存在する情報は本当に「真実」なのでしょうか？
+                近年、生成AIの発達により、機械的に生成されたコンテンツがウェブ上に溢れ始めています。
+              </p>
+              <p>
+                <strong>FauxSearch</strong
+                >は、そんな未来のインターネットを先取りした実験的な検索エンジンです。
+                ここに存在するすべての情報は、LLM（大規模言語モデル）によって生成された完全に架空のものです。
+                検索結果、ニュース記事、百科事典「<strong>Fauxpedia</strong>」の項目に至るまで、
+                すべてが生成AIの「想像力」によって作り出されています。
+              </p>
+              <p>
+                このプロジェクトを通して、私は「<strong>生成コンテンツによる検索汚染</strong>」という
+                現実に起こりつつある問題に光を当てたいと考えています。
+                AIが生成した情報と人間が作成した情報の境界が曖昧になる未来で、
+                私たちはどのように情報と向き合うべきなのでしょうか？
+              </p>
+            </div>
+          </section>
+
+          <!-- Features Section -->
+          <section class="features-section">
+            <h2>FauxSearchの世界</h2>
+            <div class="features-grid">
+              <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>FauxSearch</h3>
+                <p>
+                  架空のウェブサイトを検索できる検索エンジン。
+                  実在しないサイトの検索結果が、まるで現実のように表示されます。
+                </p>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>Fauxpedia</h3>
+                <p>
+                  AI生成の百科事典。存在しない人物、場所、概念について、
+                  まるで事実のような詳細な記事を読むことができます。
+                </p>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon">📰</div>
+                <h3>フェイクニュース</h3>
+                <p>
+                  完全に架空のニュース記事。現実と見分けがつかないほど
+                  精巧に作られた「もう一つの現実」を体験できます。
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Reflection Section -->
+          <section class="reflection-section">
+            <h2>なぜこのプロジェクトを作ったのか</h2>
+            <div class="reflection-content">
+              <p>
+                現在のインターネットは、AI生成コンテンツの急激な増加により大きな変化を迎えています。
+                検索結果の質の低下、事実と虚構の境界線の曖昧化、情報の信頼性の問題など、
+                多くの課題が浮上しています。
+              </p>
+              <p>
+                FauxSearchは、これらの問題を「体験可能な形」で提示する試みです。
+                完全に架空の世界を楽しみながらも、同時に現実世界で起こりつつある
+                「情報の質の変化」について考えるきっかけを提供したいと思います。
+              </p>
+              <div class="quote">
+                <blockquote>
+                  「真実と虚構の境界が曖昧になる時代に、私たちはどのように情報と向き合うべきか」
+                </blockquote>
+              </div>
+              <p>
+                この問いに対する答えは一つではありません。しかし、問題を認識し、
+                批判的に思考することから始まる対話こそが、より良い情報社会への第一歩だと信じています。
+              </p>
+            </div>
+          </section>
+
+          <!-- Technical Section -->
+          <section class="technical-section">
+            <h2>技術的な仕組み</h2>
+            <div class="technical-content">
+              <p>
+                FauxSearchは、複数のLLM等を組み合わせて動作しています。
+                検索クエリに応じて適切な架空の結果を生成し、
+                一貫性のある「架空のインターネット」を維持しています。
+              </p>
+              <ul class="feature-list">
+                <li>動的な検索結果生成</li>
+                <li>文脈を考慮した関連記事の生成</li>
+                <li>検索結果・ページに応じた画像生成</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Navigation -->
+          <section class="navigation-section">
+            <h2>FauxSearchを体験する</h2>
+            <div class="nav-buttons">
+              <NuxtLink to="/" class="nav-button primary">
+                検索を始める
+              </NuxtLink>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-useHead({ title: 'FauxSearchについて | FauxSearch', meta: [{ name: 'description', content: '架空の検索結果を通して、情報の本当らしさを考える体験型作品FauxSearchについて。' }] })
+  // Set page meta
+  useHead({
+    title: "FauxSearchについて | FauxSearch",
+    meta: [
+      {
+        name: "description",
+        content: "インターネットの、一つの未来 | あなたも試してみませんか?",
+      },
+    ],
+  });
 </script>
 
 <style scoped>
-.about-page { background: #f8f2e9; color: #28323c; overflow: hidden; }.shell { width: min(1160px, calc(100% - 64px)); margin-inline: auto; }.topbar { min-height: 86px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ded4c7; }.brand { color: #263b4a; font-weight: 800; font-size: 23px; letter-spacing: -.07em; text-decoration: none; }.brand span { font-size: .8em; color: #b96948; }.header-link { font-size: 12px; font-weight: 700; text-decoration: none; }.header-link:hover { text-decoration: underline; }.eyebrow, .section-label { margin: 0; color: #a85d3e; font: 700 11px Arial,sans-serif; letter-spacing: .17em; }h1, h2, blockquote { font-family: Georgia, "Noto Serif JP", serif; letter-spacing: -.05em; }.hero { padding-block: 100px 70px; }.hero h1 { margin: 30px 0 65px; font-size: clamp(52px, 7vw, 100px); line-height: 1.35; font-weight: 700; }.hero h1 em { color: #ac6c4e; font-style: normal; }.hero-bottom { display: flex; justify-content: space-between; align-items: end; gap: 30px; }.hero-bottom p { max-width: 550px; margin: 0; font-size: 17px; line-height: 2; color: #5d6664; }.hero-bottom span { font: 180px Georgia,serif; line-height: .75; color: #d3b6a1; }.statement { padding-block: 100px; background: #233b4a; color: #f8f2e9; }.statement-grid { display: grid; grid-template-columns: 240px 1fr; gap: 40px; }.statement .section-label { color: #e5ae87; }.statement h2 { max-width: 770px; margin: 0 0 35px; font-size: clamp(38px, 4.8vw, 63px); line-height: 1.35; }.statement p:not(.section-label) { max-width: 670px; font-size: 15px; line-height: 2.1; color: #dce4e0; }.how { padding-block: 110px; }.section-top { display: grid; grid-template-columns: 240px 1fr; gap: 40px; align-items: start; }.section-top h2 { margin: 0 0 48px; font-size: clamp(37px, 4.5vw, 55px); line-height: 1.5; }.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }.steps article { padding: 30px; min-height: 270px; border: 1px solid #dbcfc1; background: #fcf8f1; }.steps article > span { display: block; color: #b47b5c; font: 700 38px Georgia,serif; }.steps h3 { margin: 25px 0 10px; font-size: 19px; }.steps p, .formats p { margin: 0; color: #65706d; font-size: 13px; line-height: 1.9; }.formats { padding-block: 90px; background: #e9e5dc; }.formats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 55px; margin-top: 40px; }.formats-grid > div { padding-top: 22px; border-top: 2px solid #b1bab1; }.format-icon { font: 59px Georgia,serif; color: #a76347; }.formats h3 { margin: 10px 0; font-size: 22px; }.reflection { display: grid; grid-template-columns: 1fr 1fr; gap: 35px 75px; padding-block: 105px 115px; }.reflection .section-label { grid-column: 1 / -1; }.reflection blockquote { margin: 0; font-size: clamp(29px, 3.1vw, 42px); line-height: 1.7; color: #a56242; }.reflection h2 { margin: 0 0 20px; font-size: 30px; }.reflection p { color: #5f6b69; font-size: 14px; line-height: 2; }.cta { background: #b46c4c; color: white; }.cta-inner { min-height: 245px; display: flex; justify-content: space-between; align-items: center; gap: 30px; }.cta .eyebrow { color: #f5ddcc; }.cta h2 { margin: 14px 0 0; font-size: clamp(32px, 4vw, 51px); }.cta a { display: inline-block; padding: 15px 30px; border-radius: 4px; background: white; color: #954e35; text-decoration: none; font-weight: 700; white-space: nowrap; }.footer { display: flex; justify-content: space-between; gap: 15px; padding-block: 26px 75px; font-size: 12px; color: #7c8179; }.footer a { font-weight: 700; }
-@media (max-width: 750px) { .statement-grid, .section-top, .reflection { grid-template-columns: 1fr; gap: 22px; }.steps, .formats-grid { grid-template-columns: 1fr; gap: 12px; }.steps article { min-height: 0; }.formats-grid { gap: 35px; }.hero-bottom span { display: none; }.reflection .section-label { grid-column: auto; } }
-@media (max-width: 580px) { .shell { width: min(100% - 32px, 1160px); }.hero { padding-block: 60px; }.hero h1 { margin-bottom: 35px; font-size: clamp(45px, 11vw, 67px); }.hero-bottom p { font-size: 14px; }.statement, .how, .formats, .reflection { padding-block: 65px; }.cta-inner { align-items: start; flex-direction: column; justify-content: center; padding-block: 50px; }.footer { padding-bottom: 30px; } }
+  .about-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: relative;
+    /* Local design tokens (scoped to about page) */
+    --brand: #1a73e8; /* accessible blue */
+    --ink: #0f172a; /* high-contrast text */
+    --surface: #ffffff; /* card surface */
+    --surface-2: #f8fafc; /* subtle tint */
+    --outline: #e5e7eb; /* neutral outline */
+  }
+
+  .about-page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(248, 249, 250, 0.98) 100%
+    );
+  }
+
+  .header {
+    border-bottom: 1px solid rgba(218, 220, 224, 0.3);
+    padding: 20px 0;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 2;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo-link {
+    text-decoration: none;
+  }
+
+  .logo {
+    font-size: 24px;
+    font-weight: 400;
+    color: #4285f4;
+  }
+
+  .page-title {
+    font-size: 20px;
+    color: #5f6368;
+    font-weight: 400;
+  }
+
+  .content {
+    padding: 40px 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .content-wrapper {
+    line-height: 1.6;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .hero-section {
+    text-align: center;
+    margin-bottom: 60px;
+    padding: 60px 0 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-section::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(
+      circle,
+      rgba(66, 133, 244, 0.1) 0%,
+      transparent 70%
+    );
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 0.3;
+    }
+    50% {
+      transform: scale(1.1) rotate(180deg);
+      opacity: 0.1;
+    }
+  }
+
+  .main-title {
+    font-size: 3rem;
+    font-weight: 300;
+    color: #202124;
+    margin-bottom: 24px;
+    line-height: 1.2;
+    position: relative;
+    z-index: 1;
+  }
+
+  .subtitle {
+    font-size: 1.3rem;
+    color: #5f6368;
+    font-weight: 400;
+    position: relative;
+    z-index: 1;
+    opacity: 0.9;
+  }
+
+  section {
+    margin-bottom: 50px;
+  }
+
+  h2 {
+    font-size: 1.8rem;
+    font-weight: 500;
+    color: #202124;
+    margin-bottom: 24px;
+    position: relative;
+    padding-bottom: 12px;
+  }
+
+  h2::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #4285f4 0%, #667eea 100%);
+    border-radius: 2px;
+  }
+
+  .description-content p,
+  .reflection-content p,
+  .technical-content p,
+  .academic-content p {
+    margin-bottom: 20px;
+    color: #3c4043;
+    font-size: 16px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    margin-top: 30px;
+  }
+
+  .feature-card {
+    padding: 32px 24px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 16px;
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(66, 133, 244, 0.1),
+      transparent
+    );
+    transition: left 0.5s;
+  }
+
+  .feature-card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px);
+    border-color: rgba(66, 133, 244, 0.3);
+  }
+
+  .feature-card:hover::before {
+    left: 100%;
+  }
+
+  .feature-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+  }
+
+  .feature-card h3 {
+    font-size: 1.3rem;
+    font-weight: 500;
+    color: #202124;
+    margin-bottom: 12px;
+  }
+
+  .feature-card p {
+    color: #5f6368;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .quote {
+    margin: 40px 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .quote blockquote {
+    /* Typography */
+    font-size: 1.25rem;
+    line-height: 1.8;
+    font-style: normal; /* Japanese text renders clearer without faux italics */
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+
+    /* Layout */
+    margin: 0;
+    padding: 28px 32px;
+    max-width: 60ch;
+    width: 100%;
+    text-align: left;
+    text-wrap: balance;
+
+    /* Visuals (contrast-safe) */
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--outline);
+    border-left: 6px solid var(--brand);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(2, 6, 23, 0.06);
+  }
+
+  .feature-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+  }
+
+  .feature-list li {
+    padding: 8px 0;
+    padding-left: 24px;
+    position: relative;
+    color: #3c4043;
+  }
+
+  .feature-list li:before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #4285f4;
+    font-weight: bold;
+  }
+
+  .academic-section {
+    background: linear-gradient(
+      135deg,
+      rgba(66, 133, 244, 0.08) 0%,
+      rgba(102, 126, 234, 0.05) 100%
+    );
+    padding: 40px;
+    border-radius: 16px;
+    border: 1px solid rgba(66, 133, 244, 0.2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .academic-section::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, #4285f4 0%, #667eea 100%);
+  }
+
+  .nav-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 30px;
+  }
+
+  .nav-button {
+    padding: 14px 28px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .nav-button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    transition: left 0.5s;
+  }
+
+  .nav-button:hover::before {
+    left: 100%;
+  }
+
+  .nav-button.primary {
+    background: linear-gradient(135deg, #4285f4 0%, #667eea 100%);
+    color: white;
+    border: none;
+  }
+
+  .nav-button.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(66, 133, 244, 0.4);
+  }
+
+  .nav-button.secondary {
+    background: rgba(255, 255, 255, 0.9);
+    color: #4285f4;
+    border: 2px solid transparent;
+    background-image: linear-gradient(
+        rgba(255, 255, 255, 0.9),
+        rgba(255, 255, 255, 0.9)
+      ),
+      linear-gradient(135deg, #4285f4, #667eea);
+    background-origin: border-box;
+    background-clip: content-box, border-box;
+  }
+
+  .nav-button.secondary:hover {
+    background-image: linear-gradient(135deg, #4285f4, #667eea),
+      linear-gradient(135deg, #4285f4, #667eea);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(66, 133, 244, 0.3);
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .container {
+      padding: 0 15px;
+    }
+
+    .header .container {
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .content-wrapper {
+      padding: 30px 20px;
+      margin: 0 10px;
+    }
+
+    .main-title {
+      font-size: 2.2rem;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+    }
+
+    .features-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .feature-card {
+      padding: 24px 20px;
+    }
+
+    .nav-buttons {
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .nav-button {
+      width: 220px;
+      text-align: center;
+    }
+
+    .quote blockquote {
+      font-size: 1.1rem;
+      padding: 24px;
+      max-width: 100%;
+    }
+
+    .academic-section {
+      padding: 30px 20px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .content {
+      padding: 20px 0;
+    }
+
+    .content-wrapper {
+      padding: 24px 16px;
+      margin: 0 5px;
+    }
+
+    .hero-section {
+      padding: 30px 0 20px;
+      margin-bottom: 40px;
+    }
+
+    .main-title {
+      font-size: 1.9rem;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+    }
+
+    .feature-card {
+      padding: 20px 16px;
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+    }
+
+    .quote blockquote {
+      font-size: 1rem;
+      padding: 20px;
+    }
+
+    .academic-section {
+      padding: 24px 16px;
+    }
+
+    .nav-button {
+      width: 100%;
+      max-width: 280px;
+    }
+  }
+
+  /* Accessibility preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-section::before {
+      animation: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .quote blockquote {
+      border-left-width: 8px;
+      box-shadow: none;
+      background: var(--surface);
+    }
+  }
 </style>

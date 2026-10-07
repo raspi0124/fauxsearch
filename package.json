@@ -1,7 +1,7 @@
 {
   "name": "fauxsearch",
   "version": "1.0.0",
-  "description": "AI-generated fictional search experience",
+  "description": "Google-like fake search engine powered by AI",
   "private": true,
   "workspaces": [
     "frontend",

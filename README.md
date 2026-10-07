@@ -46,7 +46,7 @@ AI 生成の百科事典。存在しない人物、場所、概念について�
 
 ```
 another-internet/
-├── frontend/          # Nuxt 3 SPA（検索・ニュース・Fauxpediaの各画面）
+├── frontend/          # Nuxt 3 SPA（Google風UI）
 │   ├── pages/         # ページルーティング
 │   ├── components/    # Vue コンポーネント
 │   └── layouts/       # レイアウト定義
